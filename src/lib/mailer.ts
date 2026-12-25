@@ -82,13 +82,14 @@ function buildTicketEmailHtml(
   verifyUrl: string
 ): string {
   const isFF = record.game === "freefire";
+  const isSquad = record.entryType === "squad" || Boolean(record.players?.length);
   const accent = isFF ? "#E03124" : "#FF5A1F";
-  const titleText = isFF
+  const titleText = isSquad
     ? `${escapeHtml(record.squadName || "Squad")}${record.squadTag ? ` [${escapeHtml(record.squadTag)}]` : ""}`
     : escapeHtml(record.fullName);
 
   const rosterRows =
-    isFF && record.players
+    isSquad && record.players
       ? record.players
           .map(
             (p, idx) => `
@@ -135,7 +136,7 @@ function buildTicketEmailHtml(
                 <span style="color:#FF5A1F;">SEN</span> BATTLE ARENA 2027
               </h1>
               <div style="display:inline-block;margin-top:8px;padding:5px 12px;background-color:${accent};color:#090A0C;font-family:monospace;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">
-                ${isFF ? "FREE FIRE · 4-PLAYER SQUAD PASS" : "BGMI · INDIVIDUAL ENTRY PASS"}
+                ${isFF ? "FREE FIRE · 4-PLAYER SQUAD PASS" : "BGMI · 4-PLAYER SQUAD PASS"}
               </div>
             </td>
           </tr>
@@ -144,21 +145,21 @@ function buildTicketEmailHtml(
             <td style="padding:0 32px 24px;">
               <div style="background-color:#14171D;border:1px solid #252A34;padding:18px 20px;">
                 <div style="font-family:monospace;font-size:10px;letter-spacing:0.16em;color:#6E7685;text-transform:uppercase;">
-                  ${isFF ? "Registered Squad" : "Registered Student"}
+                  ${isSquad ? "Registered Squad" : "Registered Student"}
                 </div>
                 <div style="margin-top:4px;font-size:24px;font-weight:700;color:#F4F5F7;">
                   ${titleText}
                 </div>
                 <div style="margin-top:8px;font-size:13px;color:#A9B0BC;">
-                  ${isFF ? `Captain / IGL: ${escapeHtml(record.fullName)} · ` : ""}College ID: <strong style="color:#F4F5F7;">${escapeHtml(record.collegeId)}</strong>
-                  ${!isFF && record.ign ? ` · IGN: <strong style="color:#F4F5F7;">${escapeHtml(record.ign)}</strong> · UID: <strong style="color:#FF8852;">${escapeHtml(record.uid || "")}</strong>` : ""}
+                  ${isSquad ? `Captain / IGL: ${escapeHtml(record.fullName)} · ` : ""}College ID: <strong style="color:#F4F5F7;">${escapeHtml(record.collegeId)}</strong>
+                  ${!isSquad && record.ign ? ` · IGN: <strong style="color:#F4F5F7;">${escapeHtml(record.ign)}</strong> · UID: <strong style="color:#FF8852;">${escapeHtml(record.uid || "")}</strong>` : ""}
                 </div>
               </div>
             </td>
           </tr>
 
           ${
-            isFF && rosterRows
+            isSquad && rosterRows
               ? `<tr>
                   <td style="padding:0 32px 24px;">
                     <div style="font-family:monospace;font-size:10px;letter-spacing:0.16em;color:#6E7685;text-transform:uppercase;margin-bottom:8px;">
@@ -236,8 +237,8 @@ export async function sendTicketEmail(
       `${EVENT_CONFIG.event.name} — Official Entry Pass`,
       `Ticket ID: ${record.ticketId}`,
       `Verify Code: ${record.verifyCode}`,
-      `Game: ${record.game === "freefire" ? "Free Fire (4-Player Squad)" : "BGMI (Individual)"}`,
-      record.game === "freefire"
+      `Game: ${record.game === "freefire" ? "Free Fire (4-Player Squad)" : "BGMI (4-Player Squad)"}`,
+      record.entryType === "squad" || record.players?.length
         ? `Squad: ${record.squadName}${record.squadTag ? ` [${record.squadTag}]` : ""} | Captain: ${record.fullName}`
         : `Player: ${record.fullName} | IGN: ${record.ign} | UID: ${record.uid}`,
       `College ID: ${record.collegeId}`,

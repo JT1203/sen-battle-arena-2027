@@ -40,7 +40,6 @@ export function Registration() {
 
   const [mode, setMode] = useState<"form" | "ticket" | "lookup">("form");
   const [selectedGame, setSelectedGame] = useState<GameId>("bgmi");
-  const [bgmiEntryMode, setBgmiEntryMode] = useState<"individual" | "squad">("individual");
 
   // Find My Ticket lookup state
   const [lookupPhone, setLookupPhone] = useState("");
@@ -48,18 +47,7 @@ export function Registration() {
   const [lookupBusy, setLookupBusy] = useState(false);
   const [lookupError, setLookupError] = useState("");
 
-  useEffect(() => {
-    fetch("/api/tournament-state", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (j?.state?.bgmiEntryMode === "squad") setBgmiEntryMode("squad");
-      })
-      .catch(() => {});
-  }, []);
-
-  const isSquadForm =
-    selectedGame === "freefire" ||
-    (selectedGame === "bgmi" && bgmiEntryMode === "squad");
+  const isSquadForm = true;
 
   // Shared fields (Student / Captain)
   const [fullName, setFullName] = useState("");
@@ -457,7 +445,7 @@ export function Registration() {
                             : "border-white/15 bg-carbon-950 text-ink-secondary hover:text-ink-primary"
                         }`}
                       >
-                        {t.game === "freefire" ? t.squadName : t.fullName} · {t.ticketId}
+                        {t.squadName || t.fullName} · {t.ticketId}
                       </button>
                     );
                   })}
@@ -528,9 +516,7 @@ export function Registration() {
                             BGMI
                           </div>
                           <div className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-secondary mt-1">
-                            {bgmiEntryMode === "squad"
-                              ? "4-Player Squad Roster"
-                              : "Individual Student Entry"}
+                            4-Player Squad Roster
                           </div>
                         </div>
                       </div>
@@ -787,7 +773,7 @@ export function Registration() {
                               type="text"
                               required
                               inputMode="numeric"
-                              aria-label={`Player ${idx + 1} Free Fire UID`}
+                              aria-label={`Player ${idx + 1} ${selectedGame === "freefire" ? "Free Fire" : "BGMI"} UID`}
                               placeholder="Numeric UID"
                               value={player.uid}
                               onChange={(e) =>
@@ -933,8 +919,8 @@ export function Registration() {
                       </span>
                       <span>
                         Complete the form for{" "}
-                        <strong className="text-ink-primary">BGMI (Solo)</strong> or{" "}
-                        <strong className="text-ink-primary">Free Fire (Squad)</strong> directly here.
+                        <strong className="text-ink-primary">BGMI</strong> or{" "}
+                        <strong className="text-ink-primary">Free Fire</strong> directly here.
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
@@ -969,7 +955,7 @@ export function Registration() {
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-arena-orange" />
-                      <span>Free Fire squads require 4 active unique UIDs (optional 5th substitute supported).</span>
+                      <span>Both BGMI and Free Fire squads require 4 active unique UIDs (optional 5th substitute supported).</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-arena-orange" />

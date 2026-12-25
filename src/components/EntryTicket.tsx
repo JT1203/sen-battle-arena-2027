@@ -34,6 +34,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
 
   const verifyUrl = buildVerifyUrl(resolvedOrigin, ticket.ticketId, ticket.verifyCode);
   const isFreeFire = ticket.game === "freefire";
+  const isSquad = ticket.entryType === "squad" || Boolean(ticket.players?.length);
   const accent = isFreeFire ? "#E03124" : "#FF5A1F";
 
   const handleDownloadPng = async () => {
@@ -110,7 +111,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
       ctx.fillStyle = "#090A0C";
       ctx.font = "700 22px monospace";
       ctx.fillText(
-        isFreeFire ? "FREE FIRE · 4-PLAYER SQUAD" : "BGMI · INDIVIDUAL ENTRY",
+        isFreeFire ? "FREE FIRE · 4-PLAYER SQUAD" : "BGMI · 4-PLAYER SQUAD",
         98,
         339
       );
@@ -126,10 +127,10 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
       // Primary Holder / Squad block
       ctx.fillStyle = "#6E7685";
       ctx.font = "600 18px monospace";
-      ctx.fillText(isFreeFire ? "SQUAD NAME" : "REGISTERED PLAYER", 80, 434);
+      ctx.fillText(isSquad ? "SQUAD NAME" : "REGISTERED PLAYER", 80, 434);
       ctx.fillStyle = "#F4F5F7";
       ctx.font = "700 50px sans-serif";
-      const mainTitle = isFreeFire
+      const mainTitle = isSquad
         ? `${ticket.squadName || "Squad"}${ticket.squadTag ? ` [${ticket.squadTag}]` : ""}`
         : ticket.fullName;
       ctx.fillText(mainTitle.slice(0, 28), 80, 490);
@@ -137,7 +138,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
       // Secondary metadata
       ctx.font = "500 24px sans-serif";
       ctx.fillStyle = "#A9B0BC";
-      if (isFreeFire) {
+      if (isSquad) {
         ctx.fillText(
           `Captain / IGL: ${ticket.fullName}  ·  ID: ${ticket.collegeId}`,
           80,
@@ -290,7 +291,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
                   ) : (
                     <Crosshair className="h-3.5 w-3.5" strokeWidth={2} />
                   )}
-                  {isFreeFire ? "Free Fire · 4-Player Squad" : "BGMI · Individual"}
+                  {isFreeFire ? "Free Fire · 4-Player Squad" : "BGMI · 4-Player Squad"}
                 </span>
                 <span className="font-mono text-[11px] text-ink-secondary tabular">
                   ID: {ticket.ticketId}
@@ -299,13 +300,13 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
 
               <div className="mt-4">
                 <div className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-muted">
-                  {isFreeFire ? "Registered Squad" : "Registered Student"}
+                  {isSquad ? "Registered Squad" : "Registered Student"}
                 </div>
                 <div className="font-display text-4xl sm:text-5xl font-bold uppercase leading-[0.95] text-ink-primary mt-1">
-                  {isFreeFire
+                  {isSquad
                     ? ticket.squadName
                     : ticket.fullName}
-                  {isFreeFire && ticket.squadTag && (
+                  {isSquad && ticket.squadTag && (
                     <span className="ml-2.5 text-2xl sm:text-3xl text-arena-orange">
                       [{ticket.squadTag}]
                     </span>
@@ -317,21 +318,21 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div className="border border-white/10 bg-carbon-900/75 px-3.5 py-2.5">
                   <div className="font-mono text-[9.5px] tracking-[0.15em] uppercase text-ink-muted">
-                    {isFreeFire ? "Captain / IGL" : "College Roll / ID"}
+                    {isSquad ? "Captain / IGL" : "College Roll / ID"}
                   </div>
                   <div className="font-medium text-ink-primary mt-0.5">
-                    {isFreeFire ? ticket.fullName : ticket.collegeId}
+                    {isSquad ? ticket.fullName : ticket.collegeId}
                   </div>
                 </div>
                 <div className="border border-white/10 bg-carbon-900/75 px-3.5 py-2.5">
                   <div className="font-mono text-[9.5px] tracking-[0.15em] uppercase text-ink-muted">
-                    {isFreeFire ? "Captain College ID" : "In-Game Name (IGN)"}
+                    {isSquad ? "Captain College ID" : "In-Game Name (IGN)"}
                   </div>
                   <div className="font-medium text-ink-primary mt-0.5">
-                    {isFreeFire ? ticket.collegeId : ticket.ign}
+                    {isSquad ? ticket.collegeId : ticket.ign}
                   </div>
                 </div>
-                {!isFreeFire && (
+                {!isSquad && (
                   <>
                     <div className="border border-white/10 bg-carbon-900/75 px-3.5 py-2.5">
                       <div className="font-mono text-[9.5px] tracking-[0.15em] uppercase text-ink-muted">
@@ -353,8 +354,8 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
                 )}
               </div>
 
-              {/* Free Fire Roster Breakdown */}
-              {isFreeFire && ticket.players && ticket.players.length > 0 && (
+              {/* Squad Roster Breakdown */}
+              {isSquad && ticket.players && ticket.players.length > 0 && (
                 <div className="mt-5 border border-white/10 bg-carbon-900/60 p-4">
                   <div className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-muted mb-2.5">
                     Squad Roster (4 Active{ticket.substitute ? " + 1 Sub" : ""})
@@ -502,7 +503,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
 
         <a
           href={`https://wa.me/?text=${encodeURIComponent(
-            `I registered for ${EVENT_CONFIG.event.name} (${isFreeFire ? `Free Fire Squad: ${ticket.squadName}` : `BGMI: ${ticket.ign}`})!\nTicket ID: ${ticket.ticketId}\nDate: ${EVENT_CONFIG.event.dateDisplay} · ${EVENT_CONFIG.event.timeDisplay}\nVenue: ${EVENT_CONFIG.venue.collegeName}, Rajkot\nJoin or check details: ${resolvedOrigin}`
+            `I registered for ${EVENT_CONFIG.event.name} (${isFreeFire ? "Free Fire" : "BGMI"}: ${ticket.squadName || ticket.ign || ticket.fullName})!\nTicket ID: ${ticket.ticketId}\nDate: ${EVENT_CONFIG.event.dateDisplay} · ${EVENT_CONFIG.event.timeDisplay}\nVenue: ${EVENT_CONFIG.venue.collegeName}, Rajkot\nJoin or check details: ${resolvedOrigin}`
           )}`}
           target="_blank"
           rel="noopener noreferrer"

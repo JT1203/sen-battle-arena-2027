@@ -453,43 +453,6 @@ export function AdminTournamentControls({
         </button>
       </div>
 
-      {/* BGMI Registration Mode Switch */}
-      <div className="border border-white/12 bg-carbon-900 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-arena-orange">
-            <Users className="h-4 w-4" />
-            BGMI Registration Format
-          </div>
-          <p className="mt-1 text-xs text-ink-secondary">
-            Switch BGMI registration between Individual Student Entry and 4-Player Squad Roster anytime. Free Fire always uses 4-Player Squad.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {(["individual", "squad"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              disabled={saving}
-              onClick={() => {
-                setBgmiEntryMode(m);
-                void savePayload(
-                  { bgmiEntryMode: m },
-                  `BGMI registration switched to ${m === "squad" ? "4-Player Squad" : "Individual Student"} mode.`
-                );
-              }}
-              className={`px-4 py-2 font-mono text-[11px] font-semibold uppercase border cursor-pointer ${
-                bgmiEntryMode === m
-                  ? "border-arena-orange bg-arena-orange text-carbon-950"
-                  : "border-white/15 bg-carbon-950 text-ink-secondary hover:text-ink-primary"
-              }`}
-            >
-              {m === "individual" ? "Individual" : "4-Player Squad"}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Room ID & Password Broadcast Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {(

@@ -194,9 +194,9 @@ export interface EventConfig {
   };
   /**
    * PRIZES & RECOGNITION:
-   * Keep amounts honest / configurable until officially approved by Sarvodaya College.
+   * Optional — currently hidden from the public site.
    */
-  prizes: {
+  prizes?: {
     notice: string;
     items: {
       rank: string;
@@ -240,13 +240,13 @@ export const EVENT_CONFIG: EventConfig = {
     startIso: "2027-01-02T09:00:00+05:30",
     endIso: "2027-01-02T17:00:00+05:30",
     formatLabel: "On-Campus Offline LAN / Mobile Arena",
-    entryFeeLabel: "Individual Student Entry",
+    entryFeeLabel: "4-Player Squad Entry",
     gamesSummary: "BGMI & Free Fire",
   },
   registration: {
     // Registration is OPEN — paste your approved Google Form URL below to activate the live external button
     status: "open",
-    mode: "Individual Entry (BGMI) · Squad Details Required (Free Fire)",
+    mode: "4-Player Squad Roster (BGMI & Free Fire)",
     deadlineIso: "2027-01-01T23:59:00+05:30",
     deadlineDisplay: "Open Now · Closing time to be announced by organisers",
     // Organisers: paste your approved Google Form URL here
@@ -254,14 +254,14 @@ export const EVENT_CONFIG: EventConfig = {
     closedMessage:
       "Registration is currently closed. No new entries are being accepted unless organisers reopen the approved form.",
     openMessage:
-      "Registration is now open directly on this portal. Submit your entry for BGMI (Individual) or Free Fire (4-Player Squad) to receive an instant scannable QR entry pass.",
+      "Registration is now open directly on this portal. Submit your 4-player squad entry for BGMI or Free Fire to receive an instant scannable QR entry pass.",
     upcomingMessage:
       "Registration has not opened yet. Check back here for the official Google Form link and verified entry instructions.",
     waitlistMessage:
       "Primary slots are currently full. Approved students may join the organiser-managed waitlist form if enabled.",
     instructions: [
-      "BGMI registration accepts individual student entries through the approved Google Form.",
-      "Free Fire participants must keep complete 4-player squad roster details (Names, IGNs & UIDs) ready before submitting.",
+      "Both BGMI and Free Fire participants must keep complete 4-player squad roster details (Names, IGNs & UIDs) ready before submitting.",
+      "Every squad member must be an eligible student carrying a valid college ID card.",
       "Only entries confirmed directly by the Sarvodaya College organising committee are valid.",
       "Carry your college ID card on 02 January 2027 for on-campus check-in and verification.",
     ],
@@ -310,7 +310,7 @@ export const EVENT_CONFIG: EventConfig = {
       overview:
         "Tactical battle royale competition built around positioning, zone control, discipline, and verified fair play on mobile hardware.",
       highlights: [
-        { label: "Entry Type", value: "Individual Student" },
+        { label: "Squad Format", value: "4-Player Squad (IGL + 3)" },
         { label: "Platform", value: "Mobile (Touch Only)" },
         { label: "Event Window", value: "09:00 AM – 05:00 PM IST" },
         { label: "Scoring", value: "Placement + Eliminations" },
@@ -340,7 +340,8 @@ export const EVENT_CONFIG: EventConfig = {
           id: "eligibility",
           title: "Eligibility",
           items: [
-            "Open strictly to eligible students registered individually through the approved Sarvodaya College registration process.",
+            "Open strictly to eligible students registered through the approved Sarvodaya College squad registration process.",
+            "Each BGMI squad consists of 4 active players (1 Captain/IGL + 3 players), with an optional 1 substitute if permitted by organisers.",
             "Players must carry a valid college photo ID card on tournament day for identity verification.",
             "Account sharing or playing on behalf of another registered student is strictly prohibited.",
             "Organisers reserve the right to verify student status and in-game UID before granting lobby access.",
@@ -351,8 +352,8 @@ export const EVENT_CONFIG: EventConfig = {
           title: "Game Format",
           items: [
             "Official competition runs on-campus on 02 January 2027 between 09:00 AM and 05:00 PM IST.",
-            "Players register individually; final lobby allocation, squad assignments (if applicable), and map pool are released by organisers prior to match start.",
-            "Players must join the assigned custom room before the announced lock time. Late arrivals may forfeit the match.",
+            "Final lobby allocation, group assignments, and map pool are released by organisers prior to match start.",
+            "Squads must join the assigned custom room before the announced lock time. Late arrivals may forfeit the match.",
             "Screenshots of match results must be preserved until officials record and verify scores.",
           ],
         },
@@ -586,7 +587,7 @@ export const EVENT_CONFIG: EventConfig = {
     },
   ],
   scheduleNotice:
-    "Only the official event date and overall window (02 January 2027, 09:00 AM – 05:00 PM IST) are confirmed publicly at this stage. Individual match timings and brackets will be updated here once released by Sarvodaya College organisers.",
+    "Only the official event date and overall window (02 January 2027, 09:00 AM – 05:00 PM IST) are confirmed publicly at this stage. Match timings and brackets will be updated here once released by Sarvodaya College organisers.",
   leaderboard: {
     notice:
       "Official standings will be published live after verified matches conclude on 02 January 2027. No provisional or imaginary scores are displayed.",
@@ -627,9 +628,9 @@ export const EVENT_CONFIG: EventConfig = {
     {
       id: "faq-registration-mode",
       category: "Registration",
-      question: "How do registration formats differ between BGMI and Free Fire?",
+      question: "What details are needed to register for BGMI and Free Fire?",
       answer:
-        "BGMI uses individual student registration through the approved Google Form. For Free Fire, participants should submit complete 4-player squad details — Squad Name, Captain/IGL contact, and every player's full name, IGN, and numeric Free Fire UID (plus an optional substitute if approved).",
+        "Both BGMI and Free Fire use 4-player squad registration directly on this portal. Submit your Squad Name, Captain/IGL contact, and every player's full name, IGN, and numeric UID (plus an optional substitute if approved).",
     },
     {
       id: "faq-registration-status",
@@ -671,7 +672,7 @@ export const EVENT_CONFIG: EventConfig = {
       category: "Rules",
       question: "When will exact match timings and custom room details be shared?",
       answer:
-        "Only the full event window (09:00 AM – 05:00 PM IST) is confirmed right now. Individual qualifier and finals timings, lobby allocations, and room credentials will be shared directly by organisers once finalized.",
+        "Only the full event window (09:00 AM – 05:00 PM IST) is confirmed right now. Qualifier and finals timings, lobby allocations, and room credentials will be shared directly by organisers once finalized.",
     },
     {
       id: "faq-leaderboard",

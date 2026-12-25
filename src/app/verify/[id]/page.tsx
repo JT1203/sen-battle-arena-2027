@@ -249,7 +249,7 @@ function VerifyTicketContent() {
                       ticket.game === "freefire" ? "bg-[#E03124]" : "bg-arena-orange"
                     }`}
                   >
-                    {ticket.game === "freefire" ? "Free Fire Squad" : "BGMI Individual"}
+                    {ticket.game === "freefire" ? "Free Fire" : "BGMI"}
                   </span>
                 </div>
 

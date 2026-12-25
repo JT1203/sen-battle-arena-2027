@@ -96,8 +96,7 @@ export function createRegistration(input: CreateRegistrationInput): {
   const existingIds = new Set(records.map((r) => r.ticketId));
   const cleanPhone = input.phone.replace(/\D/g, "").slice(-10);
   const cleanCollegeId = input.collegeId.trim().toUpperCase();
-  const resolvedEntryType: "individual" | "squad" =
-    input.entryType ?? (input.game === "freefire" ? "squad" : "individual");
+  const resolvedEntryType: "individual" | "squad" = input.entryType ?? "squad";
 
   // Prevent duplicate entries for the same game by college ID or phone
   const duplicate = records.find((r) => {

@@ -42,7 +42,7 @@ export function getDefaultTournamentState(): TournamentState {
       level: "info",
       updatedAt: null,
     },
-    bgmiEntryMode: "individual",
+    bgmiEntryMode: "squad",
     rooms: {
       bgmi: {
         matchLabel: "BGMI Match Lobby",
@@ -89,7 +89,7 @@ export function readTournamentState(): TournamentState {
     const raw = JSON.parse(fs.readFileSync(STATE_PATH, "utf8")) as Partial<TournamentState>;
     return {
       announcement: { ...defaults.announcement, ...(raw.announcement || {}) },
-      bgmiEntryMode: raw.bgmiEntryMode === "squad" ? "squad" : "individual",
+      bgmiEntryMode: "squad",
       rooms: {
         bgmi: { ...defaults.rooms.bgmi, ...(raw.rooms?.bgmi || {}) },
         freefire: { ...defaults.rooms.freefire, ...(raw.rooms?.freefire || {}) },

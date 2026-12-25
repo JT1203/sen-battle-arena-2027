@@ -19,7 +19,7 @@ export function Faq() {
           index="07"
           eyebrow="Common Questions"
           title="Tournament FAQ"
-          description="Straight answers on individual registration, device rules, event timings, and official standings."
+          description="Straight answers on squad registration, device rules, event timings, and official standings."
           align="left"
         />
 

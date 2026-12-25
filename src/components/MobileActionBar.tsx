@@ -48,14 +48,14 @@ export function MobileActionBar() {
     btnClass = "bg-arena-orange text-carbon-950";
   } else if (reg.status === "open") {
     label = "Get Entry Ticket";
-    sublabel = "BGMI Solo · FF Squad";
+    sublabel = "BGMI · Free Fire";
     href = "#registration";
     external = false;
     Icon = ArrowRight;
     btnClass = "bg-arena-orange text-carbon-950";
   } else if (reg.status === "waitlist" && hasFormUrl) {
     label = "Join Waitlist";
-    sublabel = "Individual form";
+    sublabel = "Squad form";
     href = reg.googleFormUrl;
     external = true;
     Icon = ExternalLink;

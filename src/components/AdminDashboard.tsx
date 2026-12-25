@@ -176,7 +176,7 @@ export function AdminDashboard() {
 
   const handleDelete = async (record: RegistrationRecord) => {
     const label =
-      record.game === "freefire"
+      record.entryType === "squad"
         ? `${record.squadName} (${record.ticketId})`
         : `${record.fullName} (${record.ticketId})`;
     if (!window.confirm(`Permanently delete registration for ${label}?`)) return;
@@ -277,7 +277,7 @@ export function AdminDashboard() {
     const lines = [header.map(csvCell).join(",")];
     records.forEach((r) => {
       const roster =
-        r.game === "freefire"
+        r.entryType === "squad" || r.players?.length
           ? [
               ...(r.players || []).map(
                 (p, i) => `P${i + 1}: ${p.fullName} | ${p.ign} (${p.uid})`
@@ -441,8 +441,8 @@ export function AdminDashboard() {
         return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
       }
       if (sortMode === "name") {
-        const na = a.game === "freefire" ? a.squadName || a.fullName : a.fullName;
-        const nb = b.game === "freefire" ? b.squadName || b.fullName : b.fullName;
+        const na = a.squadName || a.fullName;
+        const nb = b.squadName || b.fullName;
         return na.localeCompare(nb);
       }
       if (sortMode === "status") {
@@ -992,17 +992,17 @@ export function AdminDashboard() {
                                       : "bg-arena-orange"
                                   }`}
                                 >
-                                  {r.game === "freefire" ? "FF Squad" : "BGMI"}
+                                  {r.game === "freefire" ? "Free Fire" : "BGMI"}
                                 </span>
                               </td>
                               <td className="py-3.5 px-4">
                                 <div className="font-medium text-ink-primary">
-                                  {r.game === "freefire"
+                                  {r.entryType === "squad" || r.players?.length
                                     ? `${r.squadName}${r.squadTag ? ` [${r.squadTag}]` : ""}`
                                     : r.fullName}
                                 </div>
                                 <div className="text-xs text-ink-muted">
-                                  {r.game === "freefire"
+                                  {r.entryType === "squad" || r.players?.length
                                     ? `Capt: ${r.fullName} · ${r.players?.length || 4} players${r.substitute ? " +1 sub" : ""}`
                                     : `IGN: ${r.ign} · UID: ${r.uid}`}
                                 </div>
@@ -1110,10 +1110,10 @@ export function AdminDashboard() {
               <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
                 {selectedRecord.game === "freefire"
                   ? "Free Fire Squad Registration"
-                  : "BGMI Individual Registration"}
+                  : "BGMI Squad Registration"}
               </div>
               <h2 className="font-display text-4xl font-bold uppercase text-ink-primary mt-0.5">
-                {selectedRecord.game === "freefire"
+                {selectedRecord.entryType === "squad" || selectedRecord.players?.length
                   ? `${selectedRecord.squadName}${selectedRecord.squadTag ? ` [${selectedRecord.squadTag}]` : ""}`
                   : selectedRecord.fullName}
               </h2>
@@ -1127,7 +1127,7 @@ export function AdminDashboard() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="border border-white/10 bg-carbon-950 p-3">
                     <div className="font-mono text-[9.5px] uppercase text-ink-muted">
-                      {selectedRecord.game === "freefire" ? "Captain / IGL" : "Player Name"}
+                      {selectedRecord.entryType === "squad" || selectedRecord.players?.length ? "Captain / IGL" : "Player Name"}
                     </div>
                     <div className="text-ink-primary font-medium mt-0.5">
                       {selectedRecord.fullName}
@@ -1169,7 +1169,7 @@ export function AdminDashboard() {
                   </a>
                 </div>
 
-                {selectedRecord.game === "bgmi" ? (
+                {selectedRecord.entryType !== "squad" && !selectedRecord.players?.length ? (
                   <div className="border border-white/10 bg-carbon-950 p-3.5 flex items-center justify-between text-xs font-mono">
                     <span>
                       IGN: <strong className="text-ink-primary">{selectedRecord.ign}</strong>

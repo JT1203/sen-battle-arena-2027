@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { EVENT_CONFIG, type GameId } from "@/config/event";
 import { createRegistration, saveEmailStatus } from "@/lib/store";
-import { readTournamentState } from "@/lib/tournament-state";
 import { sendTicketEmail } from "@/lib/mailer";
 import { toPublicTicket, type RosterPlayer } from "@/lib/tickets";
 
@@ -93,61 +92,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const liveState = readTournamentState();
-  const isSquadRegistration =
-    game === "freefire" ||
-    (game === "bgmi" && liveState.bgmiEntryMode === "squad");
-
-  if (!isSquadRegistration) {
-    const ign = String(body.ign ?? "").trim();
-    const uid = String(body.uid ?? "").trim();
-
-    if (ign.length < 2) {
-      return NextResponse.json(
-        { error: "Please enter your BGMI in-game name (IGN)." },
-        { status: 400 }
-      );
-    }
-    if (!/^\d{6,14}$/.test(uid)) {
-      return NextResponse.json(
-        { error: "Please enter a valid numeric BGMI UID (6–14 digits)." },
-        { status: 400 }
-      );
-    }
-
-    const result = createRegistration({
-      game: "bgmi" as GameId,
-      entryType: "individual",
-      fullName,
-      collegeId,
-      phone,
-      email,
-      ign,
-      uid,
-    });
-
-    if (!result.record) {
-      return NextResponse.json({ error: result.error }, { status: result.status });
-    }
-
-    const emailStatus = await sendTicketEmail(result.record, resolveOrigin(req));
-    saveEmailStatus(result.record.ticketId, emailStatus);
-
-    return NextResponse.json(
-      {
-        ticket: toPublicTicket(result.record),
-        emailStatus: {
-          sent: emailStatus.sent,
-          mode: emailStatus.mode,
-          to: emailStatus.to,
-          from: "",
-        },
-      },
-      { status: 201 }
-    );
-  }
-
-  // Squad validation (Free Fire or BGMI when organiser switches BGMI to squad mode)
+  // Squad validation for both BGMI and Free Fire
   const gameTitle = game === "freefire" ? "Free Fire" : "BGMI";
   const squadName = String(body.squadName ?? "").trim();
   const squadTag = String(body.squadTag ?? "").trim().slice(0, 6);
