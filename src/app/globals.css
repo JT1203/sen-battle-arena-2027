@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-carbon-950: #090A0C;
+  --color-carbon-900: #0F1115;
+  --color-carbon-850: #14171D;
+  --color-carbon-800: #1A1E26;
+  --color-carbon-700: #252A34;
+  --color-carbon-600: #343B48;
+
+  --color-arena-orange: #FF5A1F;
+  --color-arena-orange-hot: #FF7138;
+  --color-arena-orange-dim: #C93E0D;
+  --color-arena-crimson: #D92B21;
+
+  --color-ink-primary: #F4F5F7;
+  --color-ink-secondary: #A9B0BC;
+  --color-ink-muted: #6E7685;
+
+  --color-status-live: #FF5A1F;
+  --color-status-ok: #34D399;
+  --color-status-closed: #9CA3AF;
+
+  --font-display: var(--font-barlow-condensed), "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --font-sans: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #090A0C;
+    color: #F4F5F7;
+    color-scheme: dark;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #090A0C;
+    color: #F4F5F7;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #FF5A1F;
+    color: #090A0C;
+  }
+
+  :focus-visible {
+    outline: 2px solid #FF5A1F;
+    outline-offset: 2px;
+  }
+}
+
+/* Crisp architectural textures — ultra lightweight SVG/CSS, no heavy runtime shaders */
+.arena-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(244, 245, 247, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 245, 247, 0.032) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.arena-hatch-bg {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.022) 0px,
+    rgba(255, 255, 255, 0.022) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+.arena-surface-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* Sharp esports angular cuts */
+.cut-tr {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+
+.cut-tr-bl {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+.cut-btn {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.cut-btn-sm {
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+}
+
+/* Subtle metallic light sweep across the trophy SVG */
+@keyframes trophy-sheen {
+  0%, 100% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateX(180%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-trophy-sheen {
+  animation: trophy-sheen 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes arena-beam {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.animate-arena-beam {
+  animation: arena-beam 6s ease-in-out infinite;
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-trophy-sheen,
+  .animate-arena-beam {
+    animation: none !important;
+  }
+}
+
+/* Tabular figures everywhere for countdown & esports scoreboard */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090A0C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #252A34;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF5A1F;
+}
+
+/* Clean print stylesheet for Entry Ticket */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #090A0C !important;
+  }
+  header,
+  footer,
+  .no-print,
+  section:not(#registration) {
+    display: none !important;
+  }
+  #registration {
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    border: none !important;
+  }
+  .print-ticket {
+    border: 2px solid #090A0C !important;
+    clip-path: none !important;
+    page-break-inside: avoid;
+  }
+}

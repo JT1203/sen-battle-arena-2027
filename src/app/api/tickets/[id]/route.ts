@@ -1,0 +1,31 @@
+import { NextResponse } from "next/server";
+import { deleteRegistration, getAdminPin } from "@/lib/store";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function DELETE(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const pin = req.headers.get("x-admin-pin") ?? "";
+  if (pin !== getAdminPin()) {
+    return NextResponse.json(
+      { error: "Invalid organiser PIN." },
+      { status: 401 }
+    );
+  }
+
+  const { id } = await context.params;
+  const ticketId = decodeURIComponent(id).trim();
+  if (!ticketId) {
+    return NextResponse.json({ error: "Ticket ID is required." }, { status: 400 });
+  }
+
+  const deleted = deleteRegistration(ticketId);
+  if (!deleted) {
+    return NextResponse.json({ error: "Registration not found." }, { status: 404 });
+  }
+
+  return NextResponse.json({ ok: true, deletedTicketId: ticketId.toUpperCase() });
+}
