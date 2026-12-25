@@ -228,7 +228,7 @@ export const EVENT_CONFIG: EventConfig = {
     creditLabel: "Gameplay clip: Sajid Gaming (Free-to-use BGMI footage)",
   },
   // Update to your deployed production domain for canonical URLs & WhatsApp previews
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://sen-battle-arena-2027.example",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://sen-battle-arena-2027.wasmer.app",
   event: {
     name: "SEN BATTLE ARENA 2027",
     organisation: "Sarvodaya College, Rajkot",
