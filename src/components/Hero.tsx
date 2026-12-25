@@ -42,48 +42,28 @@ export function Hero() {
               </span>
             </motion.div>
 
-            {/* Primary Championship Wordmark — strongest visual element */}
+            {/* Primary Championship Wordmark — rendered immediately for fast LCP */}
             <h1 className="font-display font-bold uppercase text-ink-primary leading-[0.86] tracking-[-0.015em] select-none drop-shadow-[0_6px_24px_rgba(0,0,0,0.85)]">
-              <motion.span
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.08, ease: EASE }}
-                className="block text-[clamp(3.6rem,11vw,6.8rem)] text-arena-orange"
-              >
+              <span className="block text-[clamp(3.6rem,11vw,6.8rem)] text-arena-orange">
                 {EVENT_CONFIG.brand.shortMark}
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.16, ease: EASE }}
-                className="block text-[clamp(3.4rem,10.5vw,6.5rem)]"
-              >
+              </span>
+              <span className="block text-[clamp(3.4rem,10.5vw,6.5rem)]">
                 {EVENT_CONFIG.brand.seriesTitle}
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.24, ease: EASE }}
-                className="block text-[clamp(3.2rem,9.5vw,5.8rem)] text-ink-primary/90 tabular"
-              >
+              </span>
+              <span className="block text-[clamp(3.2rem,9.5vw,5.8rem)] text-ink-primary/90 tabular">
                 {EVENT_CONFIG.brand.year}
-              </motion.span>
+              </span>
             </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.34, ease: EASE }}
-              className="mt-6 border-l-2 border-arena-orange pl-4 font-display text-xl sm:text-2xl font-semibold tracking-[0.06em] uppercase text-ink-primary"
-            >
+            <p className="mt-6 border-l-2 border-arena-orange pl-4 font-display text-xl sm:text-2xl font-semibold tracking-[0.06em] uppercase text-ink-primary">
               {EVENT_CONFIG.brand.tagline}
-            </motion.p>
+            </p>
 
             {/* Key Confirmed Event Metadata */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.42, ease: EASE }}
+              transition={{ duration: 0.35, ease: EASE }}
               className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl"
             >
               <div className="flex items-start gap-3 border border-white/10 bg-carbon-900/80 px-4 py-3">
@@ -167,12 +147,7 @@ export function Hero() {
           </div>
 
           {/* RIGHT: Original Championship Trophy Illustration */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2, ease: EASE }}
-            className="lg:col-span-5 flex flex-col items-center justify-center relative"
-          >
+          <div className="lg:col-span-5 flex flex-col items-center justify-center relative">
             <div className="w-full max-w-[330px] sm:max-w-[400px] lg:max-w-[470px]">
               <TrophyIllustration />
             </div>
@@ -185,7 +160,7 @@ export function Hero() {
               <span className="h-1 w-1 bg-arena-orange" aria-hidden="true" />
               <span>RAJKOT</span>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 

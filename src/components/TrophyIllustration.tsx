@@ -59,10 +59,10 @@ export function TrophyIllustration({ className = "" }: TrophyIllustrationProps) 
       {/* Official transparent trophy artwork */}
       <div className="relative z-10 w-full p-2 sm:p-4">
         <img
-          src="/images/sen-trophy.png"
+          src="/images/sen-trophy.webp"
           alt="SEN Battle Arena — Sarvodaya College Esports Championship Trophy"
-          width={1254}
-          height={1254}
+          width={760}
+          height={760}
           fetchPriority="high"
           decoding="async"
           className="w-full h-auto object-contain drop-shadow-[0_26px_44px_rgba(0,0,0,0.88)]"

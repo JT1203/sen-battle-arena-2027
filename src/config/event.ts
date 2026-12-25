@@ -224,7 +224,7 @@ export const EVENT_CONFIG: EventConfig = {
     // Free-to-use 4K 60fps slow-motion BGMI clip (alternate verified ID: "lYeI5dLh-U0")
     youtubeId: "HWIa4ynLjk4",
     startSeconds: 8,
-    posterSrc: "/images/bgmi-panel.jpg",
+    posterSrc: "/images/bgmi-panel.webp",
     creditLabel: "Gameplay clip: Sajid Gaming (Free-to-use BGMI footage)",
   },
   // Update to your deployed production domain for canonical URLs & WhatsApp previews

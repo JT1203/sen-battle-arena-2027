@@ -19,11 +19,11 @@ interface BattlegroundsProps {
 
 const GAME_IMAGES: Record<GameId, { src: string; alt: string }> = {
   bgmi: {
-    src: "/images/bgmi-panel.jpg",
+    src: "/images/bgmi-panel.webp",
     alt: "Original tactical battleground operator overlooking an industrial airfield at dusk in warm orange lighting",
   },
   freefire: {
-    src: "/images/freefire-panel.jpg",
+    src: "/images/freefire-panel.webp",
     alt: "Original competitive urban rooftop shooter artwork with crimson and molten orange lighting",
   },
 };

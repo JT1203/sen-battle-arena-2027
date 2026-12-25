@@ -1,15 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Crosshair, Flame, Info, ShieldCheck } from "lucide-react";
-import {
-  EVENT_CONFIG,
-  type GameId,
-  type LeaderboardEntryInput,
-} from "@/config/event";
+import { EVENT_CONFIG, type GameId } from "@/config/event";
 import { computeLeaderboard, formatPlacementScale } from "@/lib/scoring";
 import { formatIstTimestamp } from "@/lib/time";
+import { useTournamentState } from "@/lib/useTournamentState";
 import { SectionHeader } from "@/components/SectionHeader";
 
 interface LeaderboardProps {
@@ -18,36 +15,11 @@ interface LeaderboardProps {
 }
 
 export function Leaderboard({ activeGame, onGameChange }: LeaderboardProps) {
-  const [liveEntries, setLiveEntries] = useState<
-    Record<GameId, LeaderboardEntryInput[]>
-  >(EVENT_CONFIG.leaderboard.entries);
-  const [lastUpdatedIso, setLastUpdatedIso] = useState<string | null>(
-    EVENT_CONFIG.leaderboard.lastUpdatedIso
-  );
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const res = await fetch("/api/tournament-state", { cache: "no-store" });
-        if (!res.ok) return;
-        const json = await res.json();
-        const lb = json?.state?.leaderboard;
-        if (active && lb?.entries) {
-          setLiveEntries(lb.entries);
-          setLastUpdatedIso(lb.lastUpdatedIso ?? null);
-        }
-      } catch {
-        // fallback cleanly to static config
-      }
-    };
-    load();
-    const timer = window.setInterval(load, 30_000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, []);
+  const state = useTournamentState();
+  const liveEntries =
+    state?.leaderboard?.entries ?? EVENT_CONFIG.leaderboard.entries;
+  const lastUpdatedIso =
+    state?.leaderboard?.lastUpdatedIso ?? EVENT_CONFIG.leaderboard.lastUpdatedIso;
 
   const game = EVENT_CONFIG.games[activeGame];
   const rows = computeLeaderboard(activeGame, liveEntries[activeGame]);

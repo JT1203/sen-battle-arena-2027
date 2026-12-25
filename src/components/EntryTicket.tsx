@@ -61,7 +61,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
 
       let trophyImg: HTMLImageElement | null = null;
       try {
-        trophyImg = await loadImage("/images/sen-trophy.png");
+        trophyImg = await loadImage("/images/sen-trophy.webp");
       } catch {
         trophyImg = null;
       }
@@ -252,7 +252,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-5">
                 <div className="flex items-center gap-3.5">
                   <img
-                    src="/images/sen-trophy.png"
+                    src="/images/sen-trophy.webp"
                     alt="SEN Battle Arena Trophy"
                     width={56}
                     height={56}

@@ -1,38 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Radio, AlertTriangle, Megaphone, X } from "lucide-react";
-
-interface AnnouncementData {
-  enabled: boolean;
-  message: string;
-  level: "info" | "live" | "urgent";
-}
+import { useTournamentState } from "@/lib/useTournamentState";
 
 export function AnnouncementBanner() {
-  const [data, setData] = useState<AnnouncementData | null>(null);
+  const state = useTournamentState();
+  const data = state?.announcement ?? null;
   const [dismissedMsg, setDismissedMsg] = useState<string>("");
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const res = await fetch("/api/tournament-state", { cache: "no-store" });
-        if (!res.ok) return;
-        const json = await res.json();
-        const ann = json?.state?.announcement as AnnouncementData | undefined;
-        if (active && ann) setData(ann);
-      } catch {
-        // silent fallback
-      }
-    };
-    load();
-    const timer = window.setInterval(load, 45_000);
-    return () => {
-      active = false;
-      window.clearInterval(timer);
-    };
-  }, []);
 
   if (!data || !data.enabled || !data.message.trim() || data.message === dismissedMsg) {
     return null;
