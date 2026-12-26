@@ -16,10 +16,6 @@ function resolveOrigin(req: Request): string {
   return EVENT_CONFIG.siteUrl;
 }
 
-function isNonEmpty(val: unknown): val is string {
-  return typeof val === "string" && val.trim().length > 0;
-}
-
 function isValidPhone(val: string): boolean {
   const digits = val.replace(/\D/g, "");
   return digits.length === 10 || (digits.length === 12 && digits.startsWith("91"));
@@ -149,30 +145,6 @@ export async function POST(req: Request) {
     players.push({ fullName: pName, ign: pIgn, uid: pUid });
   }
 
-  let substitute: RosterPlayer | null = null;
-  if (body.substitute && typeof body.substitute === "object") {
-    const sub = body.substitute as Record<string, unknown>;
-    const anySub = isNonEmpty(sub.fullName) || isNonEmpty(sub.ign) || isNonEmpty(sub.uid);
-    if (anySub) {
-      const sName = String(sub.fullName ?? "").trim();
-      const sIgn = String(sub.ign ?? "").trim();
-      const sUid = String(sub.uid ?? "").trim();
-      if (sName.length < 2 || sIgn.length < 2 || !/^\d{6,14}$/.test(sUid)) {
-        return NextResponse.json(
-          { error: "Complete all Substitute fields (Name, IGN & 6–14 digit UID) or leave them blank." },
-          { status: 400 }
-        );
-      }
-      if (seenUids.has(sUid)) {
-        return NextResponse.json(
-          { error: "Substitute player UID must be different from active squad players." },
-          { status: 400 }
-        );
-      }
-      substitute = { fullName: sName, ign: sIgn, uid: sUid };
-    }
-  }
-
   const result = createRegistration({
     game: game as GameId,
     entryType: "squad",
@@ -183,7 +155,7 @@ export async function POST(req: Request) {
     squadName,
     squadTag: squadTag || undefined,
     players,
-    substitute,
+    substitute: null,
   });
 
   if (!result.record) {

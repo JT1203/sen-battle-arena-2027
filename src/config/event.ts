@@ -301,19 +301,19 @@ export const EVENT_CONFIG: EventConfig = {
       id: "bgmi",
       shortName: "BGMI",
       fullName: "Battlegrounds Mobile India",
-      publisherNote: "Mobile Battle Royale Championship",
-      tagline: "Measured rotations. Sharp gunplay. Survival under pressure.",
+      publisherNote: "Mobile Team Deathmatch (TDM) Championship",
+      tagline: "4v4 TDM. Strictly M416. No Level 3 gear. No house guns.",
       accentHex: "#FF5A1F",
       accentSoftHex: "#FF8447",
-      modeLabel: "Classic Tactical Format",
+      modeLabel: "4v4 TDM — Strictly M416",
       platform: "Smartphones Only (No Emulators)",
       overview:
-        "Tactical battle royale competition built around positioning, zone control, discipline, and verified fair play on mobile hardware.",
+        "Strictly 4v4 Team Deathmatch (TDM) competition on mobile hardware. M416 only — no Level 3 helmet or vest, and no house guns allowed.",
       highlights: [
-        { label: "Squad Format", value: "4-Player Squad (IGL + 3)" },
-        { label: "Platform", value: "Mobile (Touch Only)" },
-        { label: "Event Window", value: "09:00 AM – 05:00 PM IST" },
-        { label: "Scoring", value: "Placement + Eliminations" },
+        { label: "Match Format", value: "4v4 TDM (4-Player Squad)" },
+        { label: "Weapon Rule", value: "Strictly M416 Only" },
+        { label: "Gear Rule", value: "No Level 3 Helmet / Vest" },
+        { label: "Pickup Rule", value: "No House Guns Allowed" },
       ],
       scoring: {
         eliminationPoint: 1,
@@ -328,20 +328,20 @@ export const EVENT_CONFIG: EventConfig = {
           8: 1,
         },
         tieBreakers: [
-          "Higher total placement points across played matches",
-          "Higher number of match victories (1st place finishes)",
+          "Higher number of TDM match victories",
           "Higher total elimination points across played matches",
+          "Higher total placement points across played matches",
           "Best finishing position in the most recent match",
         ],
-        note: "Draft standard esports point structure shown for transparency. Confirm final approved values in the official college rulebook PDF before match day.",
+        note: "BGMI is played in TDM format only (strictly M416, no Level 3 helmet/vest, no house guns). Confirm final approved scoring values in the official college rulebook PDF before match day.",
       },
       rules: [
         {
           id: "eligibility",
           title: "Eligibility",
           items: [
-            "Open strictly to eligible students registered through the approved Sarvodaya College squad registration process.",
-            "Each BGMI squad consists of 4 active players (1 Captain/IGL + 3 players), with an optional 1 substitute if permitted by organisers.",
+            "Open strictly to eligible students registered through the approved Sarvodaya College 4-player squad registration process.",
+            "Each BGMI squad consists of strictly 4 active players (1 Captain/IGL + 3 players). No 5th substitute player is allowed.",
             "Players must carry a valid college photo ID card on tournament day for identity verification.",
             "Account sharing or playing on behalf of another registered student is strictly prohibited.",
             "Organisers reserve the right to verify student status and in-game UID before granting lobby access.",
@@ -349,11 +349,14 @@ export const EVENT_CONFIG: EventConfig = {
         },
         {
           id: "format",
-          title: "Game Format",
+          title: "Game Format (TDM Only)",
           items: [
             "Official competition runs on-campus on 02 January 2027 between 09:00 AM and 05:00 PM IST.",
-            "Final lobby allocation, group assignments, and map pool are released by organisers prior to match start.",
-            "Squads must join the assigned custom room before the announced lock time. Late arrivals may forfeit the match.",
+            "BGMI is played strictly in Team Deathmatch (TDM) mode only.",
+            "Strictly M416 only: every player must use the M416 rifle exclusively for the entire match.",
+            "No Level 3 helmet and no Level 3 vest may be equipped or used at any point.",
+            "No house guns allowed: picking up or using any weapon spawned inside the TDM arena/house is strictly prohibited.",
+            "Squads must join the assigned custom TDM room before the announced lock time. Late arrivals may forfeit the match.",
             "Screenshots of match results must be preserved until officials record and verify scores.",
           ],
         },
@@ -390,6 +393,7 @@ export const EVENT_CONFIG: EventConfig = {
           id: "disqualification",
           title: "Disqualification Conditions",
           items: [
+            "Using any gun other than M416, equipping a Level 3 helmet or vest, or picking up/using house guns results in immediate match forfeiture or disqualification.",
             "Confirmed use of unauthorized software, hardware, or emulators results in immediate disqualification.",
             "Providing false registration details, impersonating another student, or sharing custom room credentials externally leads to removal.",
             "Repeated failure to follow referee instructions, disruptive conduct, or missing check-in deadlines may incur penalties or disqualification.",
@@ -421,8 +425,8 @@ export const EVENT_CONFIG: EventConfig = {
       squadDetails: {
         rosterSize: "4 Active Players (Captain/IGL + 3)",
         formatLabel: "Squad Battle Royale",
-        substituteRule: "Up to 1 substitute allowed only if approved by organisers before check-in.",
-        note: "Prepare every squad member's exact in-game name (IGN) and numeric Free Fire UID before submitting the Google Form.",
+        substituteRule: "Strictly 4 active players per squad. No 5th substitute player is allowed.",
+        note: "Prepare every squad member's exact in-game name (IGN) and numeric Free Fire UID before submitting the registration form.",
         fields: [
           {
             label: "Squad Name & Tag",
@@ -438,11 +442,6 @@ export const EVENT_CONFIG: EventConfig = {
             label: "Player 1–4 Roster",
             detail: "Full name, exact in-game name (IGN), and verified Free Fire numeric UID for all 4 players",
             required: true,
-          },
-          {
-            label: "Substitute Player",
-            detail: "Optional 5th registered player name, IGN & UID (subject to organiser confirmation)",
-            required: false,
           },
         ],
       },
@@ -473,7 +472,7 @@ export const EVENT_CONFIG: EventConfig = {
           id: "eligibility",
           title: "Eligibility & Squad Roster",
           items: [
-            "Each Free Fire squad consists of 4 active players (1 Captain/IGL + 3 players), with an optional 1 substitute if permitted by organisers.",
+            "Each Free Fire squad consists of strictly 4 active players (1 Captain/IGL + 3 players). No 5th substitute player is allowed.",
             "Every squad member must be an eligible student and carry a valid college photo ID card on 02 January 2027.",
             "Submit complete squad details (Squad Name, Captain contact, and each player's full name, IGN, and numeric UID) through the approved Google Form.",
             "Each player may belong to only one Free Fire squad; smurfing, account lending, or unapproved roster swaps are strictly prohibited.",
@@ -549,10 +548,10 @@ export const EVENT_CONFIG: EventConfig = {
       id: "bgmi-qualifiers",
       game: "bgmi",
       stage: "Qualifiers",
-      title: "BGMI Qualifiers",
+      title: "BGMI TDM Qualifiers",
       timeRange: "TBA (Within 09:00 AM – 05:00 PM IST)",
       status: "tba",
-      reportingNote: "Lobby numbers, group assignments, and exact start times will be published once confirmed by organisers.",
+      reportingNote: "4v4 TDM only — strictly M416, no Level 3 helmet/vest, no house guns. Lobby numbers and start times will be published by organisers.",
       isConfirmed: false,
     },
     {
@@ -569,10 +568,10 @@ export const EVENT_CONFIG: EventConfig = {
       id: "bgmi-finals",
       game: "bgmi",
       stage: "Finals",
-      title: "BGMI Championship Finals",
+      title: "BGMI TDM Championship Finals",
       timeRange: "TBA (Within 09:00 AM – 05:00 PM IST)",
       status: "tba",
-      reportingNote: "Advancing contenders and map rotation will be posted on the live arena board.",
+      reportingNote: "Advancing squads compete in TDM finals (strictly M416, no Level 3 helmet/vest, no house guns).",
       isConfirmed: false,
     },
     {
@@ -630,7 +629,7 @@ export const EVENT_CONFIG: EventConfig = {
       category: "Registration",
       question: "What details are needed to register for BGMI and Free Fire?",
       answer:
-        "Both BGMI and Free Fire use 4-player squad registration directly on this portal. Submit your Squad Name, Captain/IGL contact, and every player's full name, IGN, and numeric UID (plus an optional substitute if approved).",
+        "Both BGMI and Free Fire use strictly 4-player squad registration directly on this portal (no 5th substitute player). Submit your Squad Name, Captain/IGL contact, and all 4 players' full names, IGNs, and numeric UIDs.",
     },
     {
       id: "faq-registration-status",
@@ -644,7 +643,7 @@ export const EVENT_CONFIG: EventConfig = {
       category: "Event Day",
       question: "Which games are featured in SEN BATTLE ARENA 2027?",
       answer:
-        "Two competitive mobile titles are featured: BGMI (Battlegrounds Mobile India) and Free Fire. Each title has its own interactive rulebook, scoring breakdown, match schedule slot, and dedicated leaderboard.",
+        "Two competitive mobile titles are featured: BGMI (TDM only — strictly M416, no Level 3 helmet or vest, no house guns) and Free Fire. Each title has its own interactive rulebook, scoring breakdown, match schedule slot, and dedicated leaderboard.",
     },
     {
       id: "faq-date-venue",

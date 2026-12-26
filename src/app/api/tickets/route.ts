@@ -17,11 +17,8 @@ export async function GET(req: Request) {
   const bgmiRecords = records.filter((r) => r.game === "bgmi");
   const ffRecords = records.filter((r) => r.game === "freefire");
   const totalPlayers =
-    bgmiRecords.length +
-    ffRecords.reduce(
-      (sum, r) => sum + (r.players?.length || 4) + (r.substitute ? 1 : 0),
-      0
-    );
+    bgmiRecords.reduce((sum, r) => sum + (r.players?.length || 1), 0) +
+    ffRecords.reduce((sum, r) => sum + (r.players?.length || 4), 0);
 
   const stats = {
     total: records.length,

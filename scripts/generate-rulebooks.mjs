@@ -101,7 +101,7 @@ function buildPdf(doc) {
   y -= 16;
   drawText(`Venue: Sarvodaya Group of College, Gondal Road, Rajkot, Gujarat`, "F1", 9, "0.3 0.32 0.36", marginX, y);
   y -= 16;
-  drawText(`Registration: Open (Individual for BGMI / 4-Player Squad details for Free Fire)`, "F1", 9, "0.3 0.32 0.36", marginX, y);
+  drawText(`Registration: Open (4-Player Squad Roster for BGMI & Free Fire - No Substitute)`, "F1", 9, "0.3 0.32 0.36", marginX, y);
   y -= 26;
 
   // Rule sections
@@ -197,32 +197,36 @@ const outDir = path.resolve("public/downloads");
 fs.mkdirSync(outDir, { recursive: true });
 
 const bgmiDoc = {
-  title: "BGMI RULEBOOK",
-  subtitle: "Battlegrounds Mobile India - Championship Rules & Scoring Reference",
+  title: "BGMI TDM RULEBOOK",
+  subtitle: "Battlegrounds Mobile India - 4v4 TDM (Strictly M416 Only) Rules & Scoring",
   elimPoint: 1,
   placementLine: "#1: 10 | #2: 6 | #3: 5 | #4: 4 | #5: 3 | #6: 2 | #7: 1 | #8: 1",
   tieBreakers: [
-    "Higher total placement points across played matches",
-    "Higher number of match victories (1st place finishes)",
+    "Higher number of TDM match victories",
     "Higher total elimination points across played matches",
+    "Higher total placement points across played matches",
     "Best finishing position in the most recent match",
   ],
   sections: [
     {
-      heading: "1. Eligibility",
+      heading: "1. Eligibility & Squad Roster",
       items: [
-        "Open strictly to eligible students registered individually through the approved Sarvodaya College registration process.",
+        "Open strictly to eligible students registered through the approved Sarvodaya College 4-player squad registration process.",
+        "Each BGMI squad consists of strictly 4 active players (1 Captain/IGL + 3 players). No 5th substitute player is allowed.",
         "Players must carry a valid college photo ID card on tournament day for identity verification.",
         "Account sharing or playing on behalf of another registered student is strictly prohibited.",
         "Organisers reserve the right to verify student status and in-game UID before granting lobby access.",
       ],
     },
     {
-      heading: "2. Game Format",
+      heading: "2. Game Format & Loadout Restrictions (TDM Only)",
       items: [
         "Official competition runs on-campus on 02 January 2027 between 09:00 AM and 05:00 PM IST.",
-        "Players register individually; final lobby allocation and map pool are released by organisers prior to match start.",
-        "Players must join the assigned custom room before the announced lock time. Late arrivals may forfeit the match.",
+        "BGMI is played strictly in Team Deathmatch (TDM) mode only.",
+        "Strictly M416 only: every player must use the M416 assault rifle exclusively throughout the match.",
+        "No Level 3 helmet and no Level 3 vest are allowed at any point during the match.",
+        "No house guns allowed: picking up or using any weapon spawned inside the TDM arena/house is strictly prohibited.",
+        "Squads must join the assigned custom TDM room before the announced lock time. Late arrivals may forfeit the match.",
         "Screenshots of match results must be preserved until officials record and verify scores.",
       ],
     },
@@ -246,6 +250,7 @@ const bgmiDoc = {
     {
       heading: "5. Disqualification Conditions",
       items: [
+        "Using any gun other than M416, equipping a Level 3 helmet or vest, or picking up/using house guns results in immediate match forfeiture or disqualification.",
         "Confirmed use of unauthorized software, hardware, or emulators results in immediate disqualification.",
         "Providing false registration details, impersonating another student, or sharing custom room credentials externally leads to removal.",
         "Repeated failure to follow referee instructions or disruptive conduct may incur penalties or disqualification.",
@@ -269,7 +274,7 @@ const ffDoc = {
     {
       heading: "1. Eligibility & Squad Roster",
       items: [
-        "Each Free Fire squad consists of 4 active players (1 Captain/IGL + 3 players), with an optional 1 substitute if permitted by organisers.",
+        "Each Free Fire squad consists of strictly 4 active players (1 Captain/IGL + 3 players). No 5th substitute player is allowed.",
         "Every squad member must be an eligible student and carry a valid college photo ID card on 02 January 2027.",
         "Required squad registration details: Squad Name & Tag, Captain name & WhatsApp number, and Player 1-4 full names, exact IGNs, and numeric Free Fire UIDs.",
         "Each player may belong to only one squad; smurfing, account lending, or unapproved roster swaps are strictly prohibited.",

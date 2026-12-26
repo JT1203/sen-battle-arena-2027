@@ -10,9 +10,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Plus,
-  ChevronDown,
-  ChevronUp,
-  UserPlus,
   Users,
   ShieldCheck,
   Loader2,
@@ -68,8 +65,6 @@ export function Registration() {
     EMPTY_PLAYER(),
     EMPTY_PLAYER(),
   ]);
-  const [showSub, setShowSub] = useState(false);
-  const [substitute, setSubstitute] = useState<PlayerDraft>(EMPTY_PLAYER());
 
   const [acceptedRules, setAcceptedRules] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -123,8 +118,6 @@ export function Registration() {
     setSquadName("");
     setSquadTag("");
     setPlayers([EMPTY_PLAYER(), EMPTY_PLAYER(), EMPTY_PLAYER(), EMPTY_PLAYER()]);
-    setSubstitute(EMPTY_PLAYER());
-    setShowSub(false);
     setAcceptedRules(false);
     setError("");
   };
@@ -189,7 +182,6 @@ export function Registration() {
             players: players.map((p, idx) =>
               idx === 0 && !p.fullName.trim() ? { ...p, fullName } : p
             ),
-            substitute: showSub ? substitute : null,
             acceptedRules,
           };
 
@@ -789,67 +781,6 @@ export function Registration() {
                         </div>
                       ))}
                     </div>
-
-                    {/* Optional Substitute Toggle */}
-                    <div className="border border-dashed border-white/15 bg-carbon-900/40">
-                      <button
-                        type="button"
-                        onClick={() => setShowSub((v) => !v)}
-                        className="flex w-full items-center justify-between px-4 py-3 text-left cursor-pointer"
-                      >
-                        <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-secondary">
-                          <UserPlus className="h-4 w-4 text-arena-orange" strokeWidth={1.75} />
-                          Add Optional Substitute Player (5th Slot)
-                        </span>
-                        {showSub ? (
-                          <ChevronUp className="h-4 w-4 text-ink-muted" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4 text-ink-muted" />
-                        )}
-                      </button>
-
-                      {showSub && (
-                        <div className="border-t border-white/10 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          <input
-                            type="text"
-                            aria-label="Substitute Full Name"
-                            placeholder="Sub Full Name"
-                            value={substitute.fullName}
-                            onChange={(e) =>
-                              setSubstitute((s) => ({
-                                ...s,
-                                fullName: e.target.value,
-                              }))
-                            }
-                            className={inputCls}
-                          />
-                          <input
-                            type="text"
-                            aria-label="Substitute IGN"
-                            placeholder="Sub Exact IGN"
-                            value={substitute.ign}
-                            onChange={(e) =>
-                              setSubstitute((s) => ({ ...s, ign: e.target.value }))
-                            }
-                            className={inputCls}
-                          />
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            aria-label="Substitute UID"
-                            placeholder="Sub Numeric UID"
-                            value={substitute.uid}
-                            onChange={(e) =>
-                              setSubstitute((s) => ({
-                                ...s,
-                                uid: e.target.value.replace(/\D/g, ""),
-                              }))
-                            }
-                            className={`${inputCls} font-mono tabular`}
-                          />
-                        </div>
-                      )}
-                    </div>
                   </div>
                 )}
 
@@ -955,7 +886,7 @@ export function Registration() {
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-arena-orange" />
-                      <span>Both BGMI and Free Fire squads require 4 active unique UIDs (optional 5th substitute supported).</span>
+                      <span>Both BGMI and Free Fire squads require strictly 4 active unique UIDs (no 5th substitute player).</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-arena-orange" />

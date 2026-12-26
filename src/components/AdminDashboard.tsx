@@ -282,9 +282,6 @@ export function AdminDashboard() {
               ...(r.players || []).map(
                 (p, i) => `P${i + 1}: ${p.fullName} | ${p.ign} (${p.uid})`
               ),
-              r.substitute
-                ? `SUB: ${r.substitute.fullName} | ${r.substitute.ign} (${r.substitute.uid})`
-                : "",
             ]
               .filter(Boolean)
               .join(" ; ")
@@ -379,24 +376,6 @@ export function AdminDashboard() {
             .join(",")
         );
       });
-      if (r.substitute) {
-        lines.push(
-          [
-            r.ticketId,
-            r.squadName || "",
-            r.squadTag || "",
-            "Substitute",
-            r.substitute.fullName,
-            r.substitute.ign,
-            r.substitute.uid,
-            r.phone,
-            r.collegeId,
-            r.checkedIn ? "YES" : "NO",
-          ]
-            .map(csvCell)
-            .join(",")
-        );
-      }
     });
     downloadCsvFile("sen-battle-arena-2027-freefire-squads.csv", lines.join("\n"));
   };
@@ -415,11 +394,6 @@ export function AdminDashboard() {
           p.ign.toLowerCase().includes(q) ||
           p.uid.toLowerCase().includes(q)
       );
-      const inSub = r.substitute
-        ? r.substitute.fullName.toLowerCase().includes(q) ||
-          r.substitute.ign.toLowerCase().includes(q) ||
-          r.substitute.uid.toLowerCase().includes(q)
-        : false;
       return (
         r.ticketId.toLowerCase().includes(q) ||
         r.fullName.toLowerCase().includes(q) ||
@@ -430,8 +404,7 @@ export function AdminDashboard() {
         (r.squadTag || "").toLowerCase().includes(q) ||
         (r.ign || "").toLowerCase().includes(q) ||
         (r.uid || "").toLowerCase().includes(q) ||
-        inRoster ||
-        inSub
+        inRoster
       );
     });
 
@@ -889,19 +862,6 @@ export function AdminDashboard() {
                                 </div>
                               ))}
                             </div>
-                            {r.substitute && (
-                              <div className="mt-2 border border-dashed border-white/15 bg-carbon-950 px-3 py-1.5 text-xs flex items-center justify-between">
-                                <span>
-                                  <span className="font-mono text-arena-orange mr-1.5">
-                                    SUB
-                                  </span>
-                                  {r.substitute.ign} ({r.substitute.fullName})
-                                </span>
-                                <span className="font-mono text-ink-muted tabular">
-                                  {r.substitute.uid}
-                                </span>
-                              </div>
-                            )}
                           </div>
 
                           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
@@ -1003,7 +963,7 @@ export function AdminDashboard() {
                                 </div>
                                 <div className="text-xs text-ink-muted">
                                   {r.entryType === "squad" || r.players?.length
-                                    ? `Capt: ${r.fullName} · ${r.players?.length || 4} players${r.substitute ? " +1 sub" : ""}`
+                                    ? `Capt: ${r.fullName} · ${r.players?.length || 4} players`
                                     : `IGN: ${r.ign} · UID: ${r.uid}`}
                                 </div>
                               </td>
@@ -1198,22 +1158,6 @@ export function AdminDashboard() {
                         <span className="font-mono text-ink-muted tabular">{p.uid}</span>
                       </div>
                     ))}
-                    {selectedRecord.substitute && (
-                      <div className="flex items-center justify-between pt-2 border-t border-dashed border-white/15">
-                        <span>
-                          <span className="font-mono text-arena-orange mr-1.5">SUB</span>
-                          <strong className="text-ink-primary">
-                            {selectedRecord.substitute.ign}
-                          </strong>{" "}
-                          <span className="text-ink-secondary">
-                            ({selectedRecord.substitute.fullName})
-                          </span>
-                        </span>
-                        <span className="font-mono text-ink-muted tabular">
-                          {selectedRecord.substitute.uid}
-                        </span>
-                      </div>
-                    )}
                   </div>
                 )}
 

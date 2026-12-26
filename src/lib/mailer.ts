@@ -100,16 +100,7 @@ function buildTicketEmailHtml(
             <td style="padding:8px 10px;border-bottom:1px solid #252A34;color:#FF8852;font-family:monospace;font-size:12px;text-align:right;">${escapeHtml(p.uid)}</td>
           </tr>`
           )
-          .join("") +
-        (record.substitute
-          ? `
-          <tr>
-            <td style="padding:8px 10px;color:#FF8852;font-family:monospace;font-size:11px;">SUB</td>
-            <td style="padding:8px 10px;color:#F4F5F7;font-size:13px;font-weight:600;">${escapeHtml(record.substitute.ign)}</td>
-            <td style="padding:8px 10px;color:#A9B0BC;font-size:12px;">${escapeHtml(record.substitute.fullName)}</td>
-            <td style="padding:8px 10px;color:#FF8852;font-family:monospace;font-size:12px;text-align:right;">${escapeHtml(record.substitute.uid)}</td>
-          </tr>`
-          : "")
+          .join("")
       : "";
 
   return `<!DOCTYPE html>

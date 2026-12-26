@@ -159,15 +159,6 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
           );
           yPos += 38;
         });
-        if (ticket.substitute) {
-          ctx.fillStyle = "#A9B0BC";
-          ctx.font = "500 21px monospace";
-          ctx.fillText(
-            `SUB. ${ticket.substitute.ign}  —  ${ticket.substitute.fullName} (UID: ${ticket.substitute.uid})`.slice(0, 54),
-            80,
-            yPos
-          );
-        }
       } else {
         ctx.fillText(
           `College ID: ${ticket.collegeId}  ·  Phone: ${ticket.phoneMasked}`,
@@ -358,7 +349,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
               {isSquad && ticket.players && ticket.players.length > 0 && (
                 <div className="mt-5 border border-white/10 bg-carbon-900/60 p-4">
                   <div className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-muted mb-2.5">
-                    Squad Roster (4 Active{ticket.substitute ? " + 1 Sub" : ""})
+                    Squad Roster (4 Active Players)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {ticket.players.map((p, i) => (
@@ -381,24 +372,6 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
                       </div>
                     ))}
                   </div>
-                  {ticket.substitute && (
-                    <div className="mt-2 border border-dashed border-white/15 bg-carbon-950 px-3 py-2 text-xs flex items-center justify-between gap-2">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase text-arena-orange mr-1.5">
-                          SUB
-                        </span>
-                        <span className="font-medium text-ink-primary">
-                          {ticket.substitute.ign}
-                        </span>
-                        <span className="text-ink-secondary ml-1.5">
-                          ({ticket.substitute.fullName})
-                        </span>
-                      </div>
-                      <span className="font-mono text-[10.5px] text-ink-muted tabular">
-                        {ticket.substitute.uid}
-                      </span>
-                    </div>
-                  )}
                 </div>
               )}
             </div>

@@ -320,20 +320,6 @@ function VerifyTicketContent() {
                         <span className="font-mono text-ink-muted tabular">{p.uid}</span>
                       </div>
                     ))}
-                    {ticket.substitute && (
-                      <div className="flex items-center justify-between text-xs pt-2 border-t border-dashed border-white/15">
-                        <div>
-                          <span className="font-mono text-arena-orange mr-1.5">SUB</span>
-                          <span className="text-ink-primary">{ticket.substitute.ign}</span>
-                          <span className="text-ink-secondary ml-1.5">
-                            ({ticket.substitute.fullName})
-                          </span>
-                        </div>
-                        <span className="font-mono text-ink-muted tabular">
-                          {ticket.substitute.uid}
-                        </span>
-                      </div>
-                    )}
                   </div>
                 )}
 

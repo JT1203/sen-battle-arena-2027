@@ -78,11 +78,11 @@ export function AdminTournamentControls({
   const [bgmiEntryMode, setBgmiEntryMode] = useState<"individual" | "squad">("individual");
 
   const [bgmiRoom, setBgmiRoom] = useState({
-    matchLabel: "BGMI Match Lobby",
-    map: "Erangel",
+    matchLabel: "BGMI TDM Match Lobby",
+    map: "Warehouse",
     roomId: "",
     password: "",
-    note: "",
+    note: "Strictly M416 only · No Level 3 helmet/vest · No house guns.",
     published: false,
   });
   const [ffRoom, setFfRoom] = useState({
@@ -491,7 +491,7 @@ export function AdminTournamentControls({
               />
               <input
                 type="text"
-                placeholder="Map (e.g. Erangel / Bermuda)"
+                placeholder="Map (e.g. Warehouse / Bermuda)"
                 value={state.map}
                 onChange={(e) => setter({ ...state, map: e.target.value })}
                 className={inputCls}
