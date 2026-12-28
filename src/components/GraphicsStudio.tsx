@@ -139,26 +139,14 @@ export function GraphicsStudio({
   const [studioStatus, setStudioStatus] = useState<{ kind: "ok" | "err"; msg: string } | null>(null);
   const autoSyncedRef = useRef(false);
 
-  // Load official uploaded college logo & Principal signatures + trigger re-render once self-hosted fonts finish loading
+  // Load official uploaded college logo + trigger re-render once self-hosted fonts finish loading
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
-  const [signDarkImg, setSignDarkImg] = useState<HTMLImageElement | null>(null);
-  const [signLightImg, setSignLightImg] = useState<HTMLImageElement | null>(null);
   const [fontsLoaded, setFontsLoaded] = useState(false);
   useEffect(() => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => setLogoImg(img);
     img.src = "/images/sen-college-logo.png";
-
-    const sDark = new Image();
-    sDark.crossOrigin = "anonymous";
-    sDark.onload = () => setSignDarkImg(sDark);
-    sDark.src = "/images/principal-sign-dark.png";
-
-    const sLight = new Image();
-    sLight.crossOrigin = "anonymous";
-    sLight.onload = () => setSignLightImg(sLight);
-    sLight.src = "/images/principal-sign-light.png";
 
     if (typeof document !== "undefined" && document.fonts?.ready) {
       document.fonts.ready.then(() => setFontsLoaded(true));
@@ -180,8 +168,6 @@ export function GraphicsStudio({
   const [certGame, setCertGame] = useState<string>("Free Fire (Squad BR)");
   const [certDate, setCertDate] = useState<string>("02 January 2027");
   const [certId, setCertId] = useState<string>("SEN27-CERT-2027");
-  const [certSigLeft, setCertSigLeft] = useState<string>("Tournament Coordinator");
-  const [certSigRight, setCertSigRight] = useState<string>("Principal");
 
   // Point table state (Free Fire only — BGMI is 4v4 TDM)
   const [tableTheme, setTableTheme] = useState<TableTheme>("blue");
@@ -365,7 +351,7 @@ export function GraphicsStudio({
     ctx.fillStyle = ink;
     ctx.font = `600 27px ${sansFont}`;
     ctx.fillText(
-      `SEN BATTLE ARENA 2027  —  Held on ${certDate} (09:00 AM – 12:00 PM IST)`,
+      `SEN BATTLE ARENA 2027  —  Held on ${certDate}`,
       W / 2,
       946
     );
@@ -377,63 +363,38 @@ export function GraphicsStudio({
       984
     );
 
-    // Bottom Seal & Signatures
-    // Left Signature
-    ctx.strokeStyle = isFormal ? "#7A8294" : "rgba(255,255,255,0.35)";
+    // Center Official Seal with flanking ornamental dividers (no signature section)
+    const sealY = 1126;
+    ctx.strokeStyle = isFormal ? "rgba(179,130,34,0.45)" : "rgba(245,176,65,0.35)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(220, 1148);
-    ctx.lineTo(620, 1148);
+    ctx.moveTo(320, sealY);
+    ctx.lineTo(W / 2 - 104, sealY);
+    ctx.moveTo(W / 2 + 104, sealY);
+    ctx.lineTo(W - 320, sealY);
     ctx.stroke();
-    ctx.fillStyle = ink;
-    ctx.font = "700 25px 'Space Grotesk', system-ui, sans-serif";
-    ctx.fillText(certSigLeft || "Tournament Coordinator", 420, 1188);
-    ctx.fillStyle = subInk;
-    ctx.font = "500 20px ui-monospace, SFMono-Regular, monospace";
-    ctx.fillText("SEN BATTLE ARENA 2027", 420, 1220);
 
-    // Center Official Seal
     ctx.save();
     ctx.beginPath();
-    ctx.arc(W / 2, 1148, 66, 0, Math.PI * 2);
+    ctx.arc(W / 2, sealY, 68, 0, Math.PI * 2);
     ctx.fillStyle = gold;
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(W / 2, 1148, 56, 0, Math.PI * 2);
+    ctx.arc(W / 2, sealY, 58, 0, Math.PI * 2);
     ctx.strokeStyle = isFormal ? "#FFFDF7" : "#0A0B0F";
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = isFormal ? "#1A1200" : "#0A0B0F";
     ctx.font = "800 18px ui-monospace, SFMono-Regular, monospace";
-    ctx.fillText("OFFICIAL", W / 2, 1138);
+    ctx.fillText("OFFICIAL", W / 2, sealY - 10);
     ctx.font = "800 24px ui-monospace, SFMono-Regular, monospace";
-    ctx.fillText("2027", W / 2, 1166);
+    ctx.fillText("2027", W / 2, sealY + 18);
     ctx.restore();
-
-    // Right Signature (with official Principal signature image)
-    const activeSign = isFormal ? signDarkImg : signLightImg;
-    if (activeSign && activeSign.complete && activeSign.naturalWidth > 0) {
-      const sigW = 300;
-      const sigH = (activeSign.naturalHeight / activeSign.naturalWidth) * sigW;
-      ctx.drawImage(activeSign, W - 420 - sigW / 2, 1144 - sigH, sigW, sigH);
-    }
-    ctx.strokeStyle = isFormal ? "#7A8294" : "rgba(255,255,255,0.35)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(W - 620, 1148);
-    ctx.lineTo(W - 220, 1148);
-    ctx.stroke();
-    ctx.fillStyle = ink;
-    ctx.font = "700 25px 'Space Grotesk', system-ui, sans-serif";
-    ctx.fillText(certSigRight || "Principal", W - 420, 1188);
-    ctx.fillStyle = subInk;
-    ctx.font = "500 20px ui-monospace, SFMono-Regular, monospace";
-    ctx.fillText("SARVODAYA COLLEGE, RAJKOT", W - 420, 1220);
 
     // Certificate ID footer
     ctx.fillStyle = isFormal ? "#6A7182" : "#6E7685";
     ctx.font = "600 18px ui-monospace, SFMono-Regular, monospace";
-    ctx.fillText(`CERTIFICATE ID: ${certId}   |   VERIFY: sen-battle-arena-2027.wasmer.app`, W / 2, 1272);
+    ctx.fillText(`CERTIFICATE ID: ${certId}   |   VERIFY: sen-battle-arena-2027.wasmer.app`, W / 2, 1252);
   }, [
     certTheme,
     certAward,
@@ -442,11 +403,7 @@ export function GraphicsStudio({
     certGame,
     certDate,
     certId,
-    certSigLeft,
-    certSigRight,
     logoImg,
-    signDarkImg,
-    signLightImg,
   ]);
 
   // --- Draw Free Fire Point Table Poster (1600x1080) ---
@@ -1144,33 +1101,6 @@ export function GraphicsStudio({
                       value={certId}
                       onChange={(e) => setCertId(e.target.value)}
                       className={`${inputCls} font-mono uppercase`}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="cert-sig-l" className={labelCls}>
-                      Left Signatory
-                    </label>
-                    <input
-                      id="cert-sig-l"
-                      type="text"
-                      value={certSigLeft}
-                      onChange={(e) => setCertSigLeft(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="cert-sig-r" className={labelCls}>
-                      Right Signatory
-                    </label>
-                    <input
-                      id="cert-sig-r"
-                      type="text"
-                      value={certSigRight}
-                      onChange={(e) => setCertSigRight(e.target.value)}
-                      className={inputCls}
                     />
                   </div>
                 </div>
