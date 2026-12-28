@@ -16,7 +16,7 @@ const TICKET_SECRET =
   process.env.TICKET_SECRET || "sen-arena-battle-2027-local-signing-key";
 
 export function getAdminPin(): string {
-  return process.env.ADMIN_PIN || "2027";
+  return process.env.ADMIN_PIN || "6579";
 }
 
 function ensureStore(): void {
