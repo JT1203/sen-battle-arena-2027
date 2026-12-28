@@ -1,0 +1,1284 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Award,
+  Download,
+  Plus,
+  RefreshCw,
+  Table2,
+  Trash2,
+  Trophy,
+  Sparkles,
+} from "lucide-react";
+import { EVENT_CONFIG } from "@/config/event";
+import { computeLeaderboard } from "@/lib/scoring";
+import { useTournamentState } from "@/lib/useTournamentState";
+import { SectionHeader } from "@/components/SectionHeader";
+
+type StudioTab = "certificate" | "point-table" | "tdm-poster";
+type CertTheme = "obsidian" | "crimson" | "formal";
+type TableTheme = "carbon" | "crimson";
+
+interface TableRowDraft {
+  id: string;
+  squadName: string;
+  matches: number;
+  wins: number;
+  placePts: number;
+  kills: number;
+  penalties: number;
+}
+
+const DEFAULT_TABLE_ROWS: TableRowDraft[] = [
+  { id: "r1", squadName: "Squad Alpha", matches: 2, wins: 1, placePts: 20, kills: 18, penalties: 0 },
+  { id: "r2", squadName: "Team Phoenix", matches: 2, wins: 1, placePts: 17, kills: 14, penalties: 0 },
+  { id: "r3", squadName: "Rajkot Royals", matches: 2, wins: 0, placePts: 14, kills: 12, penalties: 0 },
+  { id: "r4", squadName: "Apex Hunters", matches: 2, wins: 0, placePts: 11, kills: 9, penalties: 0 },
+  { id: "r5", squadName: "Night Wolves", matches: 2, wins: 0, placePts: 9, kills: 8, penalties: 0 },
+  { id: "r6", squadName: "Storm Riders", matches: 2, wins: 0, placePts: 6, kills: 7, penalties: 0 },
+];
+
+const AWARD_PRESETS = [
+  "CHAMPION — 1ST PLACE",
+  "RUNNER-UP — 2ND PLACE",
+  "SECOND RUNNER-UP — 3RD PLACE",
+  "MOST VALUABLE PLAYER (MVP)",
+  "CERTIFICATE OF PARTICIPATION",
+];
+
+function genCertId() {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `SEN27-CERT-${num}`;
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawLogoBadge(
+  ctx: CanvasRenderingContext2D,
+  logo: HTMLImageElement | null,
+  cx: number,
+  cy: number,
+  size: number,
+  borderColor: string
+) {
+  const half = size / 2;
+  ctx.save();
+  drawRoundedRect(ctx, cx - half, cy - half, size, size, size * 0.14);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, size * 0.028);
+  ctx.strokeStyle = borderColor;
+  ctx.stroke();
+
+  if (logo && logo.complete && logo.naturalWidth > 0) {
+    const pad = size * 0.09;
+    ctx.save();
+    drawRoundedRect(ctx, cx - half + pad, cy - half + pad, size - pad * 2, size - pad * 2, size * 0.08);
+    ctx.clip();
+    ctx.drawImage(logo, cx - half + pad, cy - half + pad, size - pad * 2, size - pad * 2);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#111";
+    ctx.font = `700 ${Math.round(size * 0.24)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SEN", cx, cy);
+  }
+  ctx.restore();
+}
+
+function downloadCanvas(canvas: HTMLCanvasElement, fileName: string) {
+  const link = document.createElement("a");
+  link.download = fileName;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+export function GraphicsStudio() {
+  const liveState = useTournamentState();
+  const [tab, setTab] = useState<StudioTab>("certificate");
+
+  // Load official uploaded college logo + trigger re-render once self-hosted fonts finish loading
+  const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
+  const [fontsLoaded, setFontsLoaded] = useState(false);
+  useEffect(() => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => setLogoImg(img);
+    img.src = "/images/sen-college-logo.png";
+
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => setFontsLoaded(true));
+    }
+  }, []);
+
+  const getFontStack = (cssVar: string, fallback: string) => {
+    if (typeof window === "undefined") return fallback;
+    const v = getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim();
+    return v ? `${v}, ${fallback}` : fallback;
+  };
+  void fontsLoaded;
+
+  // Certificate state
+  const [certTheme, setCertTheme] = useState<CertTheme>("obsidian");
+  const [certAward, setCertAward] = useState<string>(AWARD_PRESETS[0]);
+  const [certRecipient, setCertRecipient] = useState<string>("Aarav Patel");
+  const [certSquad, setCertSquad] = useState<string>("Rajkot Strikers");
+  const [certGame, setCertGame] = useState<string>("Free Fire (Squad BR)");
+  const [certDate, setCertDate] = useState<string>("02 January 2027");
+  const [certId, setCertId] = useState<string>("SEN27-CERT-2027");
+  const [certSigLeft, setCertSigLeft] = useState<string>("Tournament Coordinator");
+  const [certSigRight, setCertSigRight] = useState<string>("Principal");
+
+  // Point table state (Free Fire only — BGMI is 4v4 TDM)
+  const [tableTheme, setTableTheme] = useState<TableTheme>("carbon");
+  const [tableHeading, setTableHeading] = useState<string>("OVERALL STANDINGS");
+  const [tableStage, setTableStage] = useState<string>("FINALS · MATCH 02");
+  const [tableRows, setTableRows] = useState<TableRowDraft[]>(DEFAULT_TABLE_ROWS);
+
+  // BGMI TDM Poster state
+  const [tdmMode, setTdmMode] = useState<"winner" | "versus">("winner");
+  const [tdmStage, setTdmStage] = useState<string>("CHAMPIONSHIP FINALS");
+  const [tdmTeamA, setTdmTeamA] = useState<string>("Team Phoenix");
+  const [tdmScoreA, setTdmScoreA] = useState<number>(40);
+  const [tdmTeamB, setTdmTeamB] = useState<string>("Rajkot Royals");
+  const [tdmScoreB, setTdmScoreB] = useState<number>(34);
+  const [tdmMvp, setTdmMvp] = useState<string>("CAPT×GHOST");
+
+  const certCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const tableCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const tdmCanvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  // --- Draw Certificate (1920x1357 A4 landscape) ---
+  const renderCertificate = useCallback(() => {
+    const canvas = certCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const W = 1920;
+    const H = 1357;
+    canvas.width = W;
+    canvas.height = H;
+
+    const isFormal = certTheme === "formal";
+    const accent = certTheme === "crimson" ? "#E03124" : "#FF5A1F";
+    const gold = isFormal ? "#B38222" : "#F5B041";
+    const bg1 = isFormal ? "#FFFDF7" : "#0A0B0F";
+    const bg2 = isFormal ? "#F4EEE1" : certTheme === "crimson" ? "#1A0A0A" : "#141720";
+    const ink = isFormal ? "#14161C" : "#F4F5F7";
+    const subInk = isFormal ? "#4A5060" : "#A9B0BC";
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, bg1);
+    grad.addColorStop(1, bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle geometric accent stripes
+    ctx.save();
+    ctx.globalAlpha = isFormal ? 0.05 : 0.08;
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(520, 0);
+    ctx.lineTo(140, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(W, H);
+    ctx.lineTo(W - 520, H);
+    ctx.lineTo(W - 140, 0);
+    ctx.lineTo(W, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle diagonal watermark of logo
+    if (logoImg && logoImg.complete) {
+      ctx.save();
+      ctx.globalAlpha = isFormal ? 0.04 : 0.035;
+      ctx.drawImage(logoImg, W / 2 - 290, H / 2 - 290, 580, 580);
+      ctx.restore();
+    }
+
+    // Outer & inner ornamental borders
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+    ctx.strokeStyle = isFormal ? "rgba(179,130,34,0.45)" : "rgba(255,255,255,0.16)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(64, 64, W - 128, H - 128);
+
+    // Corner accent brackets
+    const drawCorner = (x: number, y: number, dx: number, dy: number) => {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(x, y + dy * 72);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + dx * 72, y);
+      ctx.stroke();
+    };
+    drawCorner(36, 36, 1, 1);
+    drawCorner(W - 36, 36, -1, 1);
+    drawCorner(36, H - 36, 1, -1);
+    drawCorner(W - 36, H - 36, -1, -1);
+
+    // College Logo emblem centered top
+    drawLogoBadge(ctx, logoImg, W / 2, 200, 178, gold);
+
+    // College & Event Heading
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = gold;
+    ctx.font = "700 26px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("SARVODAYA GROUP OF COLLEGE, RAJKOT", W / 2, 344);
+
+    ctx.fillStyle = accent;
+    ctx.font = "700 22px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("SEN BATTLE ARENA 2027  •  OFFICIAL ESPORTS CHAMPIONSHIP", W / 2, 382);
+
+    const displayFont = getFontStack("--font-barlow-condensed", "Impact, sans-serif");
+    const sansFont = getFontStack("--font-space-grotesk", "system-ui, sans-serif");
+    const monoFont = getFontStack("--font-jetbrains-mono", "ui-monospace, monospace");
+
+    // Certificate main title
+    ctx.fillStyle = ink;
+    ctx.font = `700 84px ${displayFont}`;
+    ctx.fillText("CERTIFICATE OF ACHIEVEMENT", W / 2, 488);
+
+    // Award ribbon pill
+    const ribbonText = (certAward || "CHAMPION").toUpperCase();
+    ctx.font = `700 28px ${monoFont}`;
+    const ribbonW = Math.max(460, ctx.measureText(ribbonText).width + 90);
+    drawRoundedRect(ctx, W / 2 - ribbonW / 2, 518, ribbonW, 56, 8);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ribbonText, W / 2, 546);
+    ctx.textBaseline = "alphabetic";
+
+    // Proudly presented to
+    ctx.fillStyle = subInk;
+    ctx.font = `500 26px ${sansFont}`;
+    ctx.fillText("This certificate is proudly presented to", W / 2, 650);
+
+    // Recipient name
+    const recipient = (certRecipient || "Participant Name").trim();
+    const recSize = recipient.length > 26 ? 68 : recipient.length > 18 ? 82 : 96;
+    ctx.fillStyle = isFormal ? "#11131A" : "#FFFFFF";
+    ctx.font = `800 ${recSize}px Georgia, 'Times New Roman', serif`;
+    ctx.fillText(recipient, W / 2, 756);
+
+    // Underline below name
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 420, 784);
+    ctx.lineTo(W / 2 + 420, 784);
+    ctx.stroke();
+
+    // Squad subtitle
+    const squadLine = certSquad.trim()
+      ? `Representing Squad: ${certSquad.trim()}   •   ${certGame}`
+      : `Competing in ${certGame}`;
+    ctx.fillStyle = accent;
+    ctx.font = `700 28px ${sansFont}`;
+    ctx.fillText(squadLine, W / 2, 842);
+
+    // Citation text
+    ctx.fillStyle = subInk;
+    ctx.font = `400 26px ${sansFont}`;
+    ctx.fillText(
+      `for outstanding sportsmanship, teamwork, and competitive excellence at`,
+      W / 2,
+      904
+    );
+    ctx.fillStyle = ink;
+    ctx.font = `600 27px ${sansFont}`;
+    ctx.fillText(
+      `SEN BATTLE ARENA 2027  —  Held on ${certDate} (09:00 AM – 12:00 PM IST)`,
+      W / 2,
+      946
+    );
+    ctx.fillStyle = subInk;
+    ctx.font = `400 23px ${sansFont}`;
+    ctx.fillText(
+      "Sarvodaya Group of College, Gondal Road, Rajkot, Gujarat 360004",
+      W / 2,
+      984
+    );
+
+    // Bottom Seal & Signatures
+    // Left Signature
+    ctx.strokeStyle = isFormal ? "#7A8294" : "rgba(255,255,255,0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(220, 1148);
+    ctx.lineTo(620, 1148);
+    ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.font = "700 25px 'Space Grotesk', system-ui, sans-serif";
+    ctx.fillText(certSigLeft || "Tournament Coordinator", 420, 1188);
+    ctx.fillStyle = subInk;
+    ctx.font = "500 20px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("SEN BATTLE ARENA 2027", 420, 1220);
+
+    // Center Official Seal
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W / 2, 1148, 66, 0, Math.PI * 2);
+    ctx.fillStyle = gold;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(W / 2, 1148, 56, 0, Math.PI * 2);
+    ctx.strokeStyle = isFormal ? "#FFFDF7" : "#0A0B0F";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = isFormal ? "#1A1200" : "#0A0B0F";
+    ctx.font = "800 18px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("OFFICIAL", W / 2, 1138);
+    ctx.font = "800 24px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("2027", W / 2, 1166);
+    ctx.restore();
+
+    // Right Signature
+    ctx.strokeStyle = isFormal ? "#7A8294" : "rgba(255,255,255,0.35)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W - 620, 1148);
+    ctx.lineTo(W - 220, 1148);
+    ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.font = "700 25px 'Space Grotesk', system-ui, sans-serif";
+    ctx.fillText(certSigRight || "Principal", W - 420, 1188);
+    ctx.fillStyle = subInk;
+    ctx.font = "500 20px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("SARVODAYA COLLEGE, RAJKOT", W - 420, 1220);
+
+    // Certificate ID footer
+    ctx.fillStyle = isFormal ? "#6A7182" : "#6E7685";
+    ctx.font = "600 18px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText(`CERTIFICATE ID: ${certId}   |   VERIFY: sen-battle-arena-2027.wasmer.app`, W / 2, 1272);
+  }, [
+    certTheme,
+    certAward,
+    certRecipient,
+    certSquad,
+    certGame,
+    certDate,
+    certId,
+    certSigLeft,
+    certSigRight,
+    logoImg,
+  ]);
+
+  // --- Draw Free Fire Point Table Poster (1600x1080) ---
+  const renderPointTable = useCallback(() => {
+    const canvas = tableCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const W = 1600;
+    const H = 1080;
+    canvas.width = W;
+    canvas.height = H;
+
+    const accent = tableTheme === "crimson" ? "#E03124" : "#FF5A1F";
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, "#090A0D");
+    grad.addColorStop(1, tableTheme === "crimson" ? "#1E0B0A" : "#151822");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top bar
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, W, 10);
+
+    // Faint diagonal grid lines
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.035)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Header Logo + Title
+    drawLogoBadge(ctx, logoImg, 134, 124, 124, "#F5B041");
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#F5B041";
+    ctx.font = "700 20px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("SEN BATTLE ARENA 2027  •  SARVODAYA COLLEGE, RAJKOT", 224, 96);
+
+    const displayFont = getFontStack("--font-barlow-condensed", "Impact, sans-serif");
+    ctx.fillStyle = "#F4F5F7";
+    ctx.font = `700 66px ${displayFont}`;
+    ctx.fillText(tableHeading.toUpperCase(), 224, 162);
+
+    ctx.textAlign = "right";
+    drawRoundedRect(ctx, W - 400, 74, 326, 48, 6);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 21px ui-monospace, SFMono-Regular, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`FREE FIRE  •  ${tableStage.toUpperCase()}`, W - 237, 98);
+    ctx.textBaseline = "alphabetic";
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#A9B0BC";
+    ctx.font = "600 18px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("CHAR. SKILLS ON  •  GUN ATTR. OFF", W - 74, 160);
+
+    // Table header bar
+    const tx = 74;
+    const tw = W - 148;
+    const ty = 216;
+    ctx.fillStyle = "#161922";
+    ctx.fillRect(tx, ty, tw, 58);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty + 58);
+    ctx.lineTo(tx + tw, ty + 58);
+    ctx.stroke();
+
+    const cols = [
+      { label: "RANK", x: tx + 52, align: "center" as const },
+      { label: "SQUAD NAME", x: tx + 130, align: "left" as const },
+      { label: "M", x: tx + 810, align: "center" as const },
+      { label: "WWCD", x: tx + 930, align: "center" as const },
+      { label: "PLACE PTS", x: tx + 1085, align: "center" as const },
+      { label: "ELIMS", x: tx + 1235, align: "center" as const },
+      { label: "TOTAL", x: tx + 1378, align: "center" as const },
+    ];
+    ctx.fillStyle = "#9AA3B5";
+    ctx.font = "700 19px ui-monospace, SFMono-Regular, monospace";
+    cols.forEach((c) => {
+      ctx.textAlign = c.align;
+      ctx.fillText(c.label === "WWCD" ? "BOOYAH" : c.label, c.x, ty + 36);
+    });
+
+    // Sort rows by computed total DESC
+    const sorted = [...tableRows]
+      .filter((r) => r.squadName.trim().length > 0)
+      .map((r) => ({ ...r, total: r.placePts + r.kills - r.penalties }))
+      .sort((a, b) => {
+        if (b.total !== a.total) return b.total - a.total;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        if (b.kills !== a.kills) return b.kills - a.kills;
+        return b.placePts - a.placePts;
+      })
+      .slice(0, 10);
+
+    const rowH = Math.min(72, Math.max(58, Math.floor(720 / Math.max(sorted.length, 1))));
+    let ry = ty + 72;
+
+    sorted.forEach((row, idx) => {
+      const rank = idx + 1;
+      const isTop = rank <= 3;
+      const rankColor =
+        rank === 1 ? "#F5B041" : rank === 2 ? "#CBD2DC" : rank === 3 ? "#CD7F45" : "#8B93A5";
+
+      ctx.fillStyle = isTop ? "rgba(255,255,255,0.065)" : idx % 2 === 0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.22)";
+      ctx.fillRect(tx, ry, tw, rowH - 8);
+      if (isTop) {
+        ctx.fillStyle = rankColor;
+        ctx.fillRect(tx, ry, 8, rowH - 8);
+      }
+
+      const cy = ry + (rowH - 8) / 2;
+      ctx.textBaseline = "middle";
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = rankColor;
+      ctx.font = "800 30px 'Barlow Condensed', Impact, sans-serif";
+      ctx.fillText(`#${String(rank).padStart(2, "0")}`, cols[0].x, cy);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#F4F5F7";
+      ctx.font = "700 26px 'Space Grotesk', system-ui, sans-serif";
+      ctx.fillText(row.squadName.toUpperCase().slice(0, 26), cols[1].x, cy);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#B0B7C4";
+      ctx.font = "600 23px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillText(String(row.matches), cols[2].x, cy);
+      ctx.fillStyle = isTop ? rankColor : "#E4E7EC";
+      ctx.fillText(String(row.wins), cols[3].x, cy);
+      ctx.fillStyle = "#E4E7EC";
+      ctx.fillText(String(row.placePts), cols[4].x, cy);
+      ctx.fillText(String(row.kills), cols[5].x, cy);
+
+      // Total highlight badge
+      drawRoundedRect(ctx, cols[6].x - 52, cy - 22, 104, 44, 6);
+      ctx.fillStyle = rank === 1 ? "#F5B041" : accent;
+      ctx.fill();
+      ctx.fillStyle = rank === 1 ? "#0A0B0F" : "#FFFFFF";
+      ctx.font = "800 28px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillText(String(row.total), cols[6].x, cy + 1);
+
+      ry += rowH;
+    });
+
+    // Footer bar
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#6E7685";
+    ctx.font = "600 17px ui-monospace, SFMono-Regular, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("02 JAN 2027  •  09:00 AM – 12:00 PM IST  •  SARVODAYA COLLEGE, RAJKOT", tx, H - 36);
+    ctx.textAlign = "right";
+    ctx.fillStyle = accent;
+    ctx.fillText("sen-battle-arena-2027.wasmer.app", W - 74, H - 36);
+  }, [tableTheme, tableHeading, tableStage, tableRows, logoImg]);
+
+  // --- Draw BGMI TDM Poster (1440x1440 Instagram Square) ---
+  const renderTdmPoster = useCallback(() => {
+    const canvas = tdmCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const W = 1440;
+    const H = 1440;
+    canvas.width = W;
+    canvas.height = H;
+
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, "#090A0D");
+    grad.addColorStop(0.55, "#151822");
+    grad.addColorStop(1, "#21110A");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Top & bottom molten orange bars
+    ctx.fillStyle = "#FF5A1F";
+    ctx.fillRect(0, 0, W, 12);
+    ctx.fillRect(0, H - 12, W, 12);
+
+    // Outer frame
+    ctx.strokeStyle = "rgba(255,90,31,0.35)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(48, 48, W - 96, H - 96);
+
+    // Logo centered top
+    drawLogoBadge(ctx, logoImg, W / 2, 185, 160, "#F5B041");
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#F5B041";
+    ctx.font = "700 22px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("SARVODAYA COLLEGE, RAJKOT  •  SEN BATTLE ARENA 2027", W / 2, 316);
+
+    // Badge
+    const pill = `BGMI 4v4 TDM  •  ${tdmStage.toUpperCase()}`;
+    ctx.font = "700 24px ui-monospace, SFMono-Regular, monospace";
+    const pw = ctx.measureText(pill).width + 72;
+    drawRoundedRect(ctx, W / 2 - pw / 2, 348, pw, 52, 8);
+    ctx.fillStyle = "#FF5A1F";
+    ctx.fill();
+    ctx.fillStyle = "#0A0B0F";
+    ctx.textBaseline = "middle";
+    ctx.fillText(pill, W / 2, 374);
+    ctx.textBaseline = "alphabetic";
+
+    if (tdmMode === "winner") {
+      ctx.fillStyle = "#A9B0BC";
+      ctx.font = "700 32px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillText("MATCH CHAMPIONS", W / 2, 540);
+
+      const winner = tdmTeamA.trim() || "WINNER SQUAD";
+      const ws = winner.length > 18 ? 84 : 112;
+      const displayFont = getFontStack("--font-barlow-condensed", "Impact, sans-serif");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 ${ws}px ${displayFont}`;
+      ctx.fillText(winner.toUpperCase(), W / 2, 668);
+
+      ctx.fillStyle = "#F5B041";
+      ctx.fillRect(W / 2 - 220, 712, 440, 6);
+
+      // Score readout box
+      drawRoundedRect(ctx, W / 2 - 300, 770, 600, 170, 14);
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fill();
+      ctx.strokeStyle = "#F5B041";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#F5B041";
+      ctx.font = "800 84px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillText(`${tdmScoreA} — ${tdmScoreB}`, W / 2, 868);
+      ctx.fillStyle = "#A9B0BC";
+      ctx.font = "600 22px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillText(`VS  ${tdmTeamB.toUpperCase()}`, W / 2, 916);
+
+      if (tdmMvp.trim()) {
+        ctx.fillStyle = "#FF8447";
+        ctx.font = "700 22px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillText("MOST VALUABLE PLAYER", W / 2, 1046);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 44px 'Space Grotesk', system-ui, sans-serif";
+        ctx.fillText(tdmMvp.trim().toUpperCase(), W / 2, 1098);
+      }
+    } else {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 68px 'Barlow Condensed', Impact, sans-serif";
+      ctx.fillText("TDM MATCH RESULT", W / 2, 520);
+
+      // Left Team Card
+      drawRoundedRect(ctx, 110, 588, 520, 420, 14);
+      ctx.fillStyle = tdmScoreA >= tdmScoreB ? "rgba(255,90,31,0.16)" : "rgba(255,255,255,0.04)";
+      ctx.fill();
+      ctx.strokeStyle = tdmScoreA >= tdmScoreB ? "#FF5A1F" : "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#F4F5F7";
+      ctx.font = "800 44px 'Space Grotesk', system-ui, sans-serif";
+      ctx.fillText((tdmTeamA || "TEAM A").toUpperCase().slice(0, 16), 370, 710);
+      ctx.fillStyle = tdmScoreA >= tdmScoreB ? "#F5B041" : "#A9B0BC";
+      ctx.font = "800 132px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillText(String(tdmScoreA), 370, 880);
+      if (tdmScoreA > tdmScoreB) {
+        ctx.fillStyle = "#F5B041";
+        ctx.font = "700 22px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillText("★ WINNER", 370, 956);
+      }
+
+      // VS Emblem
+      ctx.fillStyle = "#FF5A1F";
+      ctx.font = "800 58px 'Barlow Condensed', Impact, sans-serif";
+      ctx.fillText("VS", W / 2, 818);
+
+      // Right Team Card
+      drawRoundedRect(ctx, W - 630, 588, 520, 420, 14);
+      ctx.fillStyle = tdmScoreB > tdmScoreA ? "rgba(255,90,31,0.16)" : "rgba(255,255,255,0.04)";
+      ctx.fill();
+      ctx.strokeStyle = tdmScoreB > tdmScoreA ? "#FF5A1F" : "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#F4F5F7";
+      ctx.font = "800 44px 'Space Grotesk', system-ui, sans-serif";
+      ctx.fillText((tdmTeamB || "TEAM B").toUpperCase().slice(0, 16), W - 370, 710);
+      ctx.fillStyle = tdmScoreB > tdmScoreA ? "#F5B041" : "#A9B0BC";
+      ctx.font = "800 132px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillText(String(tdmScoreB), W - 370, 880);
+      if (tdmScoreB > tdmScoreA) {
+        ctx.fillStyle = "#F5B041";
+        ctx.font = "700 22px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillText("★ WINNER", W - 370, 956);
+      }
+
+      if (tdmMvp.trim()) {
+        ctx.fillStyle = "#A9B0BC";
+        ctx.font = "700 24px ui-monospace, SFMono-Regular, monospace";
+        ctx.fillText(`MVP:  ${tdmMvp.trim().toUpperCase()}`, W / 2, 1086);
+      }
+    }
+
+    // Rule strip & footer
+    ctx.fillStyle = "#A9B0BC";
+    ctx.font = "600 20px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("STRICTLY M416 ONLY  •  NO LEVEL 3 GEAR  •  NO HOUSE GUNS", W / 2, 1264);
+    ctx.fillStyle = "#6E7685";
+    ctx.font = "600 18px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText("02 JAN 2027  •  09:00 AM – 12:00 PM IST  •  sen-battle-arena-2027.wasmer.app", W / 2, 1324);
+  }, [tdmMode, tdmStage, tdmTeamA, tdmScoreA, tdmTeamB, tdmScoreB, tdmMvp, logoImg]);
+
+  useEffect(() => {
+    if (tab === "certificate") renderCertificate();
+    if (tab === "point-table") renderPointTable();
+    if (tab === "tdm-poster") renderTdmPoster();
+  }, [tab, fontsLoaded, renderCertificate, renderPointTable, renderTdmPoster]);
+
+  const syncFromLiveStandings = () => {
+    const entries = liveState?.leaderboard?.entries?.freefire ?? EVENT_CONFIG.leaderboard.entries.freefire;
+    const computed = computeLeaderboard("freefire", entries);
+    if (computed.length === 0) return;
+    setTableRows(
+      computed.map((row) => ({
+        id: row.id,
+        squadName: row.squadName,
+        matches: row.matchesPlayed,
+        wins: row.wins,
+        placePts: row.placementPoints,
+        kills: row.eliminations,
+        penalties: row.penalties,
+      }))
+    );
+  };
+
+  const handleDownload = () => {
+    if (tab === "certificate" && certCanvasRef.current) {
+      const safe = (certRecipient || "certificate").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      downloadCanvas(certCanvasRef.current, `SEN27-Certificate-${safe}.png`);
+    } else if (tab === "point-table" && tableCanvasRef.current) {
+      downloadCanvas(tableCanvasRef.current, `SEN27-FreeFire-PointTable.png`);
+    } else if (tab === "tdm-poster" && tdmCanvasRef.current) {
+      downloadCanvas(tdmCanvasRef.current, `SEN27-BGMI-TDM-${tdmMode}.png`);
+    }
+  };
+
+  const inputCls =
+    "w-full border border-white/15 bg-carbon-900 px-3 py-2 text-sm text-ink-primary placeholder:text-ink-muted focus:border-arena-orange focus:outline-none";
+  const labelCls =
+    "block font-mono text-[10px] tracking-[0.14em] uppercase text-ink-secondary mb-1";
+
+  return (
+    <section
+      id="studio"
+      className="relative bg-carbon-900 py-20 lg:py-28 border-b border-white/10"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          index="06"
+          eyebrow="Built-In Esports Graphics Suite"
+          title="Certificates & Result Studio"
+          description="Generate branded official certificates (with the Sarvodaya College logo), Free Fire point tables, and BGMI 4v4 TDM winner posters directly in your browser — instant high-res PNG downloads."
+          rightSlot={
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="inline-flex items-center gap-2 bg-arena-orange px-5 py-3 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-carbon-950 transition-colors hover:bg-arena-orange-hot cut-btn-sm cursor-pointer"
+            >
+              <Download className="h-4 w-4" strokeWidth={2} />
+              Download PNG
+            </button>
+          }
+        />
+
+        {/* Studio Mode Tabs */}
+        <div
+          role="tablist"
+          aria-label="Graphics Studio tools"
+          className="grid grid-cols-1 sm:grid-cols-3 border border-white/12 bg-carbon-950 mb-8"
+        >
+          {[
+            { id: "certificate" as const, label: "Certificate Maker", icon: Award },
+            { id: "point-table" as const, label: "Free Fire Point Table", icon: Table2 },
+            { id: "tdm-poster" as const, label: "BGMI TDM Poster", icon: Trophy },
+          ].map((t) => {
+            const Icon = t.icon;
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(t.id)}
+                className={`flex items-center justify-center gap-2.5 py-4 px-4 font-display text-xl font-bold uppercase tracking-[0.04em] border-b-2 transition-colors cursor-pointer ${
+                  active
+                    ? "border-arena-orange bg-carbon-900 text-ink-primary"
+                    : "border-transparent text-ink-muted hover:text-ink-secondary"
+                }`}
+              >
+                <Icon className={`h-4 w-4 ${active ? "text-arena-orange" : ""}`} strokeWidth={1.85} />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT: Live Controls */}
+          <div className="lg:col-span-5 border border-white/12 bg-carbon-950 p-5 sm:p-6 space-y-4 cut-tr">
+            {tab === "certificate" && (
+              <>
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Certificate Details
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCertId(genCertId())}
+                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-ink-secondary hover:text-arena-orange cursor-pointer"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    New ID
+                  </button>
+                </div>
+
+                <div>
+                  <span className={labelCls}>Template Theme</span>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(
+                      [
+                        { id: "obsidian", label: "Obsidian Gold" },
+                        { id: "crimson", label: "Crimson" },
+                        { id: "formal", label: "Print Ivory" },
+                      ] as const
+                    ).map((th) => (
+                      <button
+                        key={th.id}
+                        type="button"
+                        onClick={() => setCertTheme(th.id)}
+                        className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${
+                          certTheme === th.id
+                            ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
+                            : "border-white/12 bg-carbon-900 text-ink-secondary hover:border-white/25"
+                        }`}
+                      >
+                        {th.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="cert-award" className={labelCls}>
+                    Award Title
+                  </label>
+                  <select
+                    id="cert-award"
+                    value={certAward}
+                    onChange={(e) => setCertAward(e.target.value)}
+                    className={inputCls}
+                  >
+                    {AWARD_PRESETS.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="cert-recipient" className={labelCls}>
+                    Recipient / Player Name
+                  </label>
+                  <input
+                    id="cert-recipient"
+                    type="text"
+                    value={certRecipient}
+                    onChange={(e) => setCertRecipient(e.target.value)}
+                    placeholder="Enter player full name"
+                    className={inputCls}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="cert-squad" className={labelCls}>
+                      Squad Name (Optional)
+                    </label>
+                    <input
+                      id="cert-squad"
+                      type="text"
+                      value={certSquad}
+                      onChange={(e) => setCertSquad(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="cert-game" className={labelCls}>
+                      Game Title
+                    </label>
+                    <select
+                      id="cert-game"
+                      value={certGame}
+                      onChange={(e) => setCertGame(e.target.value)}
+                      className={inputCls}
+                    >
+                      <option value="Free Fire (Squad BR)">Free Fire (Squad BR)</option>
+                      <option value="BGMI (4v4 TDM)">BGMI (4v4 TDM)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="cert-date" className={labelCls}>
+                      Event Date
+                    </label>
+                    <input
+                      id="cert-date"
+                      type="text"
+                      value={certDate}
+                      onChange={(e) => setCertDate(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="cert-id" className={labelCls}>
+                      Certificate ID
+                    </label>
+                    <input
+                      id="cert-id"
+                      type="text"
+                      value={certId}
+                      onChange={(e) => setCertId(e.target.value)}
+                      className={`${inputCls} font-mono uppercase`}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="cert-sig-l" className={labelCls}>
+                      Left Signatory
+                    </label>
+                    <input
+                      id="cert-sig-l"
+                      type="text"
+                      value={certSigLeft}
+                      onChange={(e) => setCertSigLeft(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="cert-sig-r" className={labelCls}>
+                      Right Signatory
+                    </label>
+                    <input
+                      id="cert-sig-r"
+                      type="text"
+                      value={certSigRight}
+                      onChange={(e) => setCertSigRight(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {tab === "point-table" && (
+              <>
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
+                    Point Table Controls (Free Fire)
+                  </div>
+                  <button
+                    type="button"
+                    onClick={syncFromLiveStandings}
+                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-ink-secondary hover:text-arena-orange cursor-pointer"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    Sync Live
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="pt-heading" className={labelCls}>
+                      Poster Heading
+                    </label>
+                    <input
+                      id="pt-heading"
+                      type="text"
+                      value={tableHeading}
+                      onChange={(e) => setTableHeading(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="pt-stage" className={labelCls}>
+                      Stage Label
+                    </label>
+                    <input
+                      id="pt-stage"
+                      type="text"
+                      value={tableStage}
+                      onChange={(e) => setTableStage(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {(["carbon", "crimson"] as const).map((th) => (
+                    <button
+                      key={th}
+                      type="button"
+                      onClick={() => setTableTheme(th)}
+                      className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${
+                        tableTheme === th
+                          ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
+                          : "border-white/12 bg-carbon-900 text-ink-secondary"
+                      }`}
+                    >
+                      {th === "carbon" ? "Arena Carbon" : "Crimson Blaze"}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
+                  {tableRows.map((row) => (
+                    <div
+                      key={row.id}
+                      className="grid grid-cols-12 gap-1.5 items-center border border-white/10 bg-carbon-900/60 p-2"
+                    >
+                      <input
+                        type="text"
+                        aria-label="Squad name"
+                        value={row.squadName}
+                        onChange={(e) =>
+                          setTableRows((prev) =>
+                            prev.map((r) => (r.id === row.id ? { ...r, squadName: e.target.value } : r))
+                          )
+                        }
+                        className="col-span-5 border border-white/10 bg-carbon-950 px-2 py-1 text-xs text-ink-primary"
+                      />
+                      <input
+                        type="number"
+                        aria-label="Booyahs"
+                        title="Booyahs"
+                        value={row.wins}
+                        onChange={(e) =>
+                          setTableRows((prev) =>
+                            prev.map((r) => (r.id === row.id ? { ...r, wins: Number(e.target.value) || 0 } : r))
+                          )
+                        }
+                        className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
+                      />
+                      <input
+                        type="number"
+                        aria-label="Placement Points"
+                        title="Placement Pts"
+                        value={row.placePts}
+                        onChange={(e) =>
+                          setTableRows((prev) =>
+                            prev.map((r) => (r.id === row.id ? { ...r, placePts: Number(e.target.value) || 0 } : r))
+                          )
+                        }
+                        className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
+                      />
+                      <input
+                        type="number"
+                        aria-label="Eliminations"
+                        title="Elims"
+                        value={row.kills}
+                        onChange={(e) =>
+                          setTableRows((prev) =>
+                            prev.map((r) => (r.id === row.id ? { ...r, kills: Number(e.target.value) || 0 } : r))
+                          )
+                        }
+                        className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Remove row"
+                        onClick={() => setTableRows((prev) => prev.filter((r) => r.id !== row.id))}
+                        className="col-span-1 flex justify-center text-ink-muted hover:text-rose-400 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between text-[10px] font-mono text-ink-muted">
+                  <span>Cols: Squad · Booyah · Place Pts · Elims</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTableRows((prev) => [
+                        ...prev,
+                        {
+                          id: `r-${Date.now()}`,
+                          squadName: `Squad ${prev.length + 1}`,
+                          matches: 1,
+                          wins: 0,
+                          placePts: 0,
+                          kills: 0,
+                          penalties: 0,
+                        },
+                      ])
+                    }
+                    className="inline-flex items-center gap-1 border border-white/15 px-2.5 py-1 text-ink-primary hover:border-arena-orange cursor-pointer"
+                  >
+                    <Plus className="h-3 w-3 text-arena-orange" />
+                    Add Row
+                  </button>
+                </div>
+              </>
+            )}
+
+            {tab === "tdm-poster" && (
+              <>
+                <div className="border-b border-white/10 pb-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
+                  BGMI 4v4 TDM Poster (No BR Scoring)
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: "winner", label: "Winner Poster" },
+                      { id: "versus", label: "VS Match Card" },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setTdmMode(m.id)}
+                      className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${
+                        tdmMode === m.id
+                          ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
+                          : "border-white/12 bg-carbon-900 text-ink-secondary"
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div>
+                  <label htmlFor="tdm-stage" className={labelCls}>
+                    Stage / Round
+                  </label>
+                  <input
+                    id="tdm-stage"
+                    type="text"
+                    value={tdmStage}
+                    onChange={(e) => setTdmStage(e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-2">
+                    <label htmlFor="tdm-a" className={labelCls}>
+                      Team A {tdmMode === "winner" ? "(Winner)" : ""}
+                    </label>
+                    <input
+                      id="tdm-a"
+                      type="text"
+                      value={tdmTeamA}
+                      onChange={(e) => setTdmTeamA(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="tdm-sa" className={labelCls}>
+                      Kills
+                    </label>
+                    <input
+                      id="tdm-sa"
+                      type="number"
+                      min={0}
+                      value={tdmScoreA}
+                      onChange={(e) => setTdmScoreA(Number(e.target.value) || 0)}
+                      className={`${inputCls} font-mono`}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-2">
+                    <label htmlFor="tdm-b" className={labelCls}>
+                      Team B (Opponent)
+                    </label>
+                    <input
+                      id="tdm-b"
+                      type="text"
+                      value={tdmTeamB}
+                      onChange={(e) => setTdmTeamB(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="tdm-sb" className={labelCls}>
+                      Kills
+                    </label>
+                    <input
+                      id="tdm-sb"
+                      type="number"
+                      min={0}
+                      value={tdmScoreB}
+                      onChange={(e) => setTdmScoreB(Number(e.target.value) || 0)}
+                      className={`${inputCls} font-mono`}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="tdm-mvp" className={labelCls}>
+                    MVP IGN (Optional)
+                  </label>
+                  <input
+                    id="tdm-mvp"
+                    type="text"
+                    value={tdmMvp}
+                    onChange={(e) => setTdmMvp(e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="w-full inline-flex items-center justify-center gap-2 bg-arena-orange px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-arena-orange-hot cut-btn-sm cursor-pointer"
+            >
+              <Download className="h-4 w-4" strokeWidth={2} />
+              Download High-Res PNG
+            </button>
+          </div>
+
+          {/* RIGHT: Live High-Res Canvas Preview */}
+          <div className="lg:col-span-7 border border-white/12 bg-carbon-950 p-4 sm:p-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-muted">
+                Live Preview · Includes Official SEN Sarvodaya Logo
+              </span>
+              <span className="font-mono text-[10px] uppercase text-emerald-400">
+                {tab === "certificate"
+                  ? "1920 × 1357 PNG"
+                  : tab === "point-table"
+                  ? "1600 × 1080 PNG"
+                  : "1440 × 1440 PNG"}
+              </span>
+            </div>
+
+            <div className="w-full overflow-hidden border border-white/10 bg-carbon-900">
+              <canvas
+                ref={certCanvasRef}
+                className={tab === "certificate" ? "block w-full h-auto" : "hidden"}
+              />
+              <canvas
+                ref={tableCanvasRef}
+                className={tab === "point-table" ? "block w-full h-auto" : "hidden"}
+              />
+              <canvas
+                ref={tdmCanvasRef}
+                className={tab === "tdm-poster" ? "block w-full max-w-[540px] mx-auto h-auto" : "hidden"}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

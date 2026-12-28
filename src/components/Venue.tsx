@@ -22,7 +22,7 @@ export function Venue() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          index="06"
+          index="07"
           eyebrow="Arena Location"
           title="Event Venue"
           description="Join us on-campus at Sarvodaya Group of College, Rajkot for the full tournament day."
