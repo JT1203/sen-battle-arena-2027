@@ -207,7 +207,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
       ctx.fillStyle = "#6E7685";
       ctx.font = "500 20px sans-serif";
       ctx.fillText(
-        "Saturday, 02 January 2027 · 09:00 AM – 05:00 PM IST · Sarvodaya Group of College, Rajkot",
+        "Saturday, 02 January 2027 · 09:00 AM – 12:00 PM IST · Sarvodaya Group of College, Rajkot",
         width / 2,
         1406
       );
@@ -380,7 +380,7 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
             <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-white/10 pt-4 font-mono text-[11px] text-ink-secondary">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-arena-orange" strokeWidth={1.75} />
-                {EVENT_CONFIG.event.dateDisplay} · 09:00 AM – 05:00 PM IST
+                {EVENT_CONFIG.event.dateDisplay} · 09:00 AM – 12:00 PM IST
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-arena-orange" strokeWidth={1.75} />

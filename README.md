@@ -3,7 +3,7 @@
 Official esports tournament website for **SEN BATTLE ARENA 2027** — presented by **Sarvodaya College, Rajkot**.
 
 - **Event Date:** Saturday, 02 January 2027
-- **Event Time:** 09:00 AM – 05:00 PM IST
+- **Event Time:** 09:00 AM – 12:00 PM IST
 - **Venue:** Sarvodaya Group of College, Gondal Road, Gunatit Nagar, Malaviya Nagar, Rajkot, Gujarat 360004
 - **Games:** BGMI & Free Fire
 - **Registration:** Individual student registration via approved Google Form (initially set to **Closed**, matching the reference listing deadline of Thu, 24 Dec 2026 · 11:30 AM IST)

@@ -235,10 +235,10 @@ export const EVENT_CONFIG: EventConfig = {
     venueName: "Sarvodaya Group of College, Rajkot",
     dateDisplay: "02 January 2027",
     dayDisplay: "Saturday",
-    timeDisplay: "09:00 AM – 05:00 PM IST",
+    timeDisplay: "09:00 AM – 12:00 PM IST",
     timezoneLabel: "IST (UTC+05:30)",
     startIso: "2027-01-02T09:00:00+05:30",
-    endIso: "2027-01-02T17:00:00+05:30",
+    endIso: "2027-01-02T12:00:00+05:30",
     formatLabel: "On-Campus Offline LAN / Mobile Arena",
     entryFeeLabel: "4-Player Squad Entry",
     gamesSummary: "BGMI & Free Fire",
@@ -331,7 +331,7 @@ export const EVENT_CONFIG: EventConfig = {
           id: "format",
           title: "Game Format (TDM Only)",
           items: [
-            "Official competition runs on-campus on 02 January 2027 between 09:00 AM and 05:00 PM IST.",
+            "Official competition runs on-campus on 02 January 2027 between 09:00 AM and 12:00 PM IST.",
             "BGMI is played strictly in Team Deathmatch (TDM) mode only.",
             "Strictly M416 only: every player must use the M416 rifle exclusively for the entire match.",
             "No Level 3 helmet and no Level 3 vest may be equipped or used at any point.",
@@ -464,7 +464,7 @@ export const EVENT_CONFIG: EventConfig = {
           items: [
             "Character Skills: ON (enabled for all Free Fire matches).",
             "Gun Attributes: OFF (gun-skin attributes disabled for all Free Fire matches).",
-            "All confirmed Squad Battle Royale matches take place on-campus on 02 January 2027 within the 09:00 AM – 05:00 PM IST window.",
+            "All confirmed Squad Battle Royale matches take place on-campus on 02 January 2027 within the 09:00 AM – 12:00 PM IST window.",
             "The squad captain receives confirmed lobby IDs, password credentials, and briefing updates prior to kickoff.",
             "All 4 squad members must report together inside the designated arena zone and keep match result screenshots until verified.",
             "Specific round counts and map rotation will be confirmed in the official briefing.",
@@ -520,7 +520,7 @@ export const EVENT_CONFIG: EventConfig = {
       game: "all",
       stage: "Reporting",
       title: "Confirmed On-Campus Event Window",
-      timeRange: "09:00 AM – 05:00 PM IST",
+      timeRange: "09:00 AM – 12:00 PM IST",
       status: "confirmed",
       reportingNote:
         "Saturday, 02 January 2027 at Sarvodaya Group of College, Rajkot. Carry your college ID card and competition phone.",
@@ -531,7 +531,7 @@ export const EVENT_CONFIG: EventConfig = {
       game: "bgmi",
       stage: "Qualifiers",
       title: "BGMI TDM Qualifiers",
-      timeRange: "TBA (Within 09:00 AM – 05:00 PM IST)",
+      timeRange: "TBA (Within 09:00 AM – 12:00 PM IST)",
       status: "tba",
       reportingNote: "4v4 TDM only — strictly M416, no Level 3 helmet/vest, no house guns. Lobby numbers and start times will be published by organisers.",
       isConfirmed: false,
@@ -541,7 +541,7 @@ export const EVENT_CONFIG: EventConfig = {
       game: "freefire",
       stage: "Qualifiers",
       title: "Free Fire Qualifiers",
-      timeRange: "TBA (Within 09:00 AM – 05:00 PM IST)",
+      timeRange: "TBA (Within 09:00 AM – 12:00 PM IST)",
       status: "tba",
       reportingNote: "Character skills ON · Gun attributes OFF. Exact match start times and custom room call-in windows will be shared at official reporting.",
       isConfirmed: false,
@@ -551,7 +551,7 @@ export const EVENT_CONFIG: EventConfig = {
       game: "bgmi",
       stage: "Finals",
       title: "BGMI TDM Championship Finals",
-      timeRange: "TBA (Within 09:00 AM – 05:00 PM IST)",
+      timeRange: "TBA (Within 09:00 AM – 12:00 PM IST)",
       status: "tba",
       reportingNote: "Advancing squads compete in TDM finals (strictly M416, no Level 3 helmet/vest, no house guns).",
       isConfirmed: false,
@@ -561,14 +561,14 @@ export const EVENT_CONFIG: EventConfig = {
       game: "freefire",
       stage: "Finals",
       title: "Free Fire Championship Finals",
-      timeRange: "TBA (Within 09:00 AM – 05:00 PM IST)",
+      timeRange: "TBA (Within 09:00 AM – 12:00 PM IST)",
       status: "tba",
       reportingNote: "Character skills ON · Gun attributes OFF. Finals reporting timing and room lock countdown will be announced on-campus.",
       isConfirmed: false,
     },
   ],
   scheduleNotice:
-    "Only the official event date and overall window (02 January 2027, 09:00 AM – 05:00 PM IST) are confirmed publicly at this stage. Match timings and brackets will be updated here once released by Sarvodaya College organisers.",
+    "Only the official event date and overall window (02 January 2027, 09:00 AM – 12:00 PM IST) are confirmed publicly at this stage. Match timings and brackets will be updated here once released by Sarvodaya College organisers.",
   leaderboard: {
     notice:
       "Official standings will be published live after verified matches conclude on 02 January 2027. No provisional or imaginary scores are displayed.",
@@ -632,7 +632,7 @@ export const EVENT_CONFIG: EventConfig = {
       category: "Event Day",
       question: "When and where is the tournament taking place?",
       answer:
-        "The event is scheduled for Saturday, 02 January 2027, from 09:00 AM to 05:00 PM IST at Sarvodaya Group of College, Gondal Road, Gunatit Nagar, Malaviya Nagar, Rajkot, Gujarat, India.",
+        "The event is scheduled for Saturday, 02 January 2027, from 09:00 AM to 12:00 PM IST at Sarvodaya Group of College, Gondal Road, Gunatit Nagar, Malaviya Nagar, Rajkot, Gujarat, India.",
     },
     {
       id: "faq-devices",
@@ -653,7 +653,7 @@ export const EVENT_CONFIG: EventConfig = {
       category: "Rules",
       question: "When will exact match timings and custom room details be shared?",
       answer:
-        "Only the full event window (09:00 AM – 05:00 PM IST) is confirmed right now. Qualifier and finals timings, lobby allocations, and room credentials will be shared directly by organisers once finalized.",
+        "Only the full event window (09:00 AM – 12:00 PM IST) is confirmed right now. Qualifier and finals timings, lobby allocations, and room credentials will be shared directly by organisers once finalized.",
     },
     {
       id: "faq-leaderboard",

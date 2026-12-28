@@ -97,7 +97,7 @@ function buildPdf(doc) {
 
   // Meta grid
   drawText(`Date: 02 January 2027 (Saturday)`, "F2", 9.5, "0.1 0.1 0.12", marginX, y);
-  drawText(`Time: 09:00 AM - 05:00 PM IST`, "F2", 9.5, "0.1 0.1 0.12", marginX + 230, y);
+  drawText(`Time: 09:00 AM - 12:00 PM IST`, "F2", 9.5, "0.1 0.1 0.12", marginX + 230, y);
   y -= 16;
   drawText(`Venue: Sarvodaya Group of College, Gondal Road, Rajkot, Gujarat`, "F1", 9, "0.3 0.32 0.36", marginX, y);
   y -= 16;
@@ -215,7 +215,7 @@ const bgmiDoc = {
     {
       heading: "2. Game Format & Loadout Restrictions (TDM Only)",
       items: [
-        "Official competition runs on-campus on 02 January 2027 between 09:00 AM and 05:00 PM IST.",
+        "Official competition runs on-campus on 02 January 2027 between 09:00 AM and 12:00 PM IST.",
         "BGMI is played strictly in Team Deathmatch (TDM) mode only.",
         "Strictly M416 only: every player must use the M416 assault rifle exclusively throughout the match.",
         "No Level 3 helmet and no Level 3 vest are allowed at any point during the match.",
@@ -281,7 +281,7 @@ const ffDoc = {
       items: [
         "Character Skills: ON (enabled for all Free Fire matches).",
         "Gun Attributes: OFF (gun-skin attributes disabled for all Free Fire matches).",
-        "All confirmed Squad Battle Royale matches take place on-campus on 02 January 2027 within the 09:00 AM - 05:00 PM IST window.",
+        "All confirmed Squad Battle Royale matches take place on-campus on 02 January 2027 within the 09:00 AM - 12:00 PM IST window.",
         "The squad captain receives confirmed lobby IDs, passwords, and match briefing updates from organisers before kickoff.",
         "All 4 squad members must report together inside the designated arena zone and retain match result screenshots until verified.",
         "Specific round counts and map rotation will be confirmed at briefing.",

@@ -60,7 +60,7 @@ export function Countdown({ compact = false, onStatusChange }: CountdownProps) {
     },
     live: {
       label: "LIVE NOW",
-      detail: "Event day in progress · Ends 05:00 PM IST",
+      detail: "Event day in progress · Ends 12:00 PM IST",
       icon: Radio,
       badgeClass:
         "border-arena-orange bg-arena-orange text-carbon-950",

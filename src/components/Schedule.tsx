@@ -149,7 +149,7 @@ export function Schedule({ activeFilter, onFilterChange }: ScheduleProps) {
                       <span>{item.isConfirmed ? "09:00 AM" : "TBA"}</span>
                     </div>
                     <div className="font-mono text-[10.5px] text-ink-muted tabular mt-0.5">
-                      {item.isConfirmed ? "to 05:00 PM IST" : "On Event Day"}
+                      {item.isConfirmed ? "to 12:00 PM IST" : "On Event Day"}
                     </div>
                   </div>
 
