@@ -114,7 +114,7 @@ function downloadCanvas(canvas: HTMLCanvasElement, fileName: string) {
   link.click();
 }
 
-export function GraphicsStudio() {
+export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
   const liveState = useTournamentState();
   const [tab, setTab] = useState<StudioTab>("certificate");
 
@@ -755,12 +755,31 @@ export function GraphicsStudio() {
   const labelCls =
     "block font-mono text-[10px] tracking-[0.14em] uppercase text-ink-secondary mb-1";
 
-  return (
-    <section
-      id="studio"
-      className="relative bg-carbon-900 py-20 lg:py-28 border-b border-white/10"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  const content = (
+    <div className={embedded ? "space-y-6" : "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"}>
+      {embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 border border-white/12 bg-carbon-900 p-5 cut-tr">
+          <div>
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
+              Admin Only · Official Graphics &amp; Certificate Suite
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-ink-primary mt-0.5">
+              Certificates &amp; Result Studio
+            </h2>
+            <p className="mt-1 text-xs text-ink-secondary">
+              Create official certificates with the Sarvodaya College logo, Free Fire point tables, and BGMI 4v4 TDM posters.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="inline-flex items-center gap-2 bg-arena-orange px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-carbon-950 transition-colors hover:bg-arena-orange-hot cut-btn-sm cursor-pointer"
+          >
+            <Download className="h-4 w-4" strokeWidth={2} />
+            Download PNG
+          </button>
+        </div>
+      ) : (
         <SectionHeader
           index="06"
           eyebrow="Built-In Esports Graphics Suite"
@@ -777,6 +796,7 @@ export function GraphicsStudio() {
             </button>
           }
         />
+      )}
 
         {/* Studio Mode Tabs */}
         <div
@@ -1278,7 +1298,19 @@ export function GraphicsStudio() {
             </div>
           </div>
         </div>
-      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return content;
+  }
+
+  return (
+    <section
+      id="studio"
+      className="relative bg-carbon-900 py-20 lg:py-28 border-b border-white/10"
+    >
+      {content}
     </section>
   );
 }

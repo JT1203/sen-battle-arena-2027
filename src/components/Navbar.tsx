@@ -12,7 +12,6 @@ const NAV_ITEMS = [
   { label: "Schedule", href: "#schedule" },
   { label: "Rules", href: "#rules" },
   { label: "Leaderboard", href: "#leaderboard" },
-  { label: "Studio", href: "#studio" },
   { label: "Venue", href: "#venue" },
 ];
 

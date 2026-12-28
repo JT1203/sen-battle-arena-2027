@@ -25,9 +25,11 @@ import {
   FileSpreadsheet,
   Trophy,
   Sliders,
+  Award,
 } from "lucide-react";
 import { QrScanner } from "@/components/QrScanner";
 import { AdminTournamentControls } from "@/components/AdminTournamentControls";
+import { GraphicsStudio } from "@/components/GraphicsStudio";
 import {
   buildVerifyUrl,
   type EmailSendResult,
@@ -47,7 +49,7 @@ interface Stats {
   freefireCheckedIn: number;
 }
 
-type DashboardTab = "all" | "bgmi" | "freefire" | "scanner" | "leaderboard" | "controls";
+type DashboardTab = "all" | "bgmi" | "freefire" | "scanner" | "leaderboard" | "studio" | "controls";
 type StatusFilter = "all" | "checked" | "pending";
 type SortMode = "newest" | "oldest" | "name" | "status";
 
@@ -656,7 +658,7 @@ export function AdminDashboard() {
             )}
 
             {/* Main View Tabs */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border border-white/12 bg-carbon-900">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 border border-white/12 bg-carbon-900">
               {[
                 { id: "all" as const, label: `All (${stats.total})`, icon: Users },
                 { id: "bgmi" as const, label: `BGMI (${stats.bgmiCount})`, icon: Crosshair },
@@ -666,7 +668,8 @@ export function AdminDashboard() {
                   icon: Flame,
                 },
                 { id: "scanner" as const, label: "QR Scanner", icon: QrCode },
-                { id: "leaderboard" as const, label: "Leaderboard", icon: Trophy },
+                { id: "leaderboard" as const, label: "Points", icon: Trophy },
+                { id: "studio" as const, label: "Certs & Studio", icon: Award },
                 { id: "controls" as const, label: "Rooms & Notice", icon: Sliders },
               ].map((t) => {
                 const Icon = t.icon;
@@ -699,6 +702,8 @@ export function AdminDashboard() {
                 onNotice={setNotice}
                 onError={setError}
               />
+            ) : activeTab === "studio" ? (
+              <GraphicsStudio embedded />
             ) : activeTab === "controls" ? (
               <AdminTournamentControls
                 mode="controls"

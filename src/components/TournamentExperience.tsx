@@ -12,7 +12,6 @@ import { Registration } from "@/components/Registration";
 import { Schedule } from "@/components/Schedule";
 import { Rulebooks } from "@/components/Rulebooks";
 import { Leaderboard } from "@/components/Leaderboard";
-import { GraphicsStudio } from "@/components/GraphicsStudio";
 import { Venue } from "@/components/Venue";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
@@ -48,7 +47,6 @@ export function TournamentExperience() {
           activeGame={selectedGame}
           onGameChange={setSelectedGame}
         />
-        <GraphicsStudio />
         <Venue />
         <Faq />
       </main>

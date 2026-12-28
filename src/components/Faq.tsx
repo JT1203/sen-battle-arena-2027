@@ -16,7 +16,7 @@ export function Faq() {
     >
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          index="08"
+          index="07"
           eyebrow="Common Questions"
           title="Tournament FAQ"
           description="Straight answers on squad registration, device rules, event timings, and official standings."
