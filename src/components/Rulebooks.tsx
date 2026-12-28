@@ -34,7 +34,7 @@ const RULE_ICONS: Record<string, React.ElementType> = {
 
 export function Rulebooks({ activeGame, onGameChange }: RulebooksProps) {
   const game = EVENT_CONFIG.games[activeGame];
-  const placementScale = formatPlacementScale(game.scoring);
+  const placementScale = game.scoring ? formatPlacementScale(game.scoring) : [];
   const [openSectionId, setOpenSectionId] = useState<string>("eligibility");
 
   const tabs: { id: GameId; label: string; icon: React.ElementType }[] = [
@@ -52,7 +52,7 @@ export function Rulebooks({ activeGame, onGameChange }: RulebooksProps) {
           index="04"
           eyebrow="Official Guidelines"
           title="Rules & Regulations"
-          description="Separate competitive rulebooks for BGMI and Free Fire covering eligibility, device rules, anti-cheating standards, scoring matrices, and tie-breakers."
+          description="Separate competitive rulebooks for BGMI (4v4 TDM) and Free Fire covering eligibility, device rules, anti-cheating standards, and scoring."
           rightSlot={
             <a
               href={game.pdfPath}
@@ -196,86 +196,122 @@ export function Rulebooks({ activeGame, onGameChange }: RulebooksProps) {
               })}
             </div>
 
-            {/* Right: Scoring Matrix, Tie-Breakers & PDF Card */}
+            {/* Right: Scoring Matrix (when applicable) or TDM Format Card & PDF Card */}
             <aside className="lg:col-span-5 space-y-5">
-              <div className="border border-white/12 bg-carbon-950 p-6 cut-tr">
-                <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-                  <div>
+              {game.scoring ? (
+                <div className="border border-white/12 bg-carbon-950 p-6 cut-tr">
+                  <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div>
+                      <div
+                        className="font-mono text-[10.5px] tracking-[0.18em] uppercase"
+                        style={{ color: game.accentSoftHex }}
+                      >
+                        Point System
+                      </div>
+                      <h3 className="font-display text-3xl font-bold uppercase text-ink-primary mt-0.5">
+                        {game.shortName} Scoring
+                      </h3>
+                    </div>
+                    <div className="border border-white/12 bg-carbon-900 px-3 py-2 text-right">
+                      <div className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-ink-muted">
+                        Per Elim
+                      </div>
+                      <div
+                        className="font-display text-2xl font-bold leading-none tabular mt-0.5"
+                        style={{ color: game.accentHex }}
+                      >
+                        +{game.scoring.eliminationPoint} PT
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Placement Points Table */}
+                  <div className="mt-4">
+                    <div className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-muted mb-2.5">
+                      Placement Points Matrix
+                    </div>
+                    <div className="grid grid-cols-4 gap-px bg-white/10 border border-white/10">
+                      {placementScale.map(({ rank, points }) => (
+                        <div
+                          key={rank}
+                          className="bg-carbon-900 px-2.5 py-2.5 text-center"
+                        >
+                          <div className="font-mono text-[10px] text-ink-muted tabular">
+                            #{rank}
+                          </div>
+                          <div
+                            className="font-display text-xl font-bold leading-tight tabular mt-0.5"
+                            style={{
+                              color: rank <= 3 ? game.accentSoftHex : "#F4F5F7",
+                            }}
+                          >
+                            {points}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tie-Breakers */}
+                  <div className="mt-5 border-t border-white/10 pt-4">
+                    <div className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-muted mb-3">
+                      Tie-Breaker Priority
+                    </div>
+                    <ol className="space-y-2">
+                      {game.scoring.tieBreakers.map((tb, i) => (
+                        <li
+                          key={i}
+                          className="flex items-start gap-2.5 text-[13px] text-ink-secondary"
+                        >
+                          <span className="font-mono text-[11px] font-semibold text-arena-orange tabular mt-0.5">
+                            {i + 1}.
+                          </span>
+                          <span>{tb}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  <div className="mt-5 flex items-start gap-2.5 border border-white/10 bg-carbon-900/70 p-3 text-xs leading-relaxed text-ink-muted">
+                    <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-arena-orange" strokeWidth={1.75} />
+                    <span>{game.scoring.note}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="border border-white/12 bg-carbon-950 p-6 cut-tr">
+                  <div className="border-b border-white/10 pb-4">
                     <div
                       className="font-mono text-[10.5px] tracking-[0.18em] uppercase"
                       style={{ color: game.accentSoftHex }}
                     >
-                      Point System
+                      Match Format
                     </div>
                     <h3 className="font-display text-3xl font-bold uppercase text-ink-primary mt-0.5">
-                      {game.shortName} Scoring
+                      {game.shortName} TDM Format
                     </h3>
                   </div>
-                  <div className="border border-white/12 bg-carbon-900 px-3 py-2 text-right">
-                    <div className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-ink-muted">
-                      Per Elim
-                    </div>
-                    <div
-                      className="font-display text-2xl font-bold leading-none tabular mt-0.5"
-                      style={{ color: game.accentHex }}
-                    >
-                      +{game.scoring.eliminationPoint} PT
-                    </div>
-                  </div>
-                </div>
 
-                {/* Placement Points Table */}
-                <div className="mt-4">
-                  <div className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-muted mb-2.5">
-                    Placement Points Matrix
-                  </div>
-                  <div className="grid grid-cols-4 gap-px bg-white/10 border border-white/10">
-                    {placementScale.map(({ rank, points }) => (
-                      <div
-                        key={rank}
-                        className="bg-carbon-900 px-2.5 py-2.5 text-center"
-                      >
-                        <div className="font-mono text-[10px] text-ink-muted tabular">
-                          #{rank}
+                  <div className="mt-4 grid grid-cols-2 gap-px bg-white/10 border border-white/10">
+                    {game.highlights.map((item) => (
+                      <div key={item.label} className="bg-carbon-900 px-3 py-3">
+                        <div className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-ink-muted">
+                          {item.label}
                         </div>
-                        <div
-                          className="font-display text-xl font-bold leading-tight tabular mt-0.5"
-                          style={{
-                            color: rank <= 3 ? game.accentSoftHex : "#F4F5F7",
-                          }}
-                        >
-                          {points}
+                        <div className="mt-0.5 text-[13px] font-medium text-ink-primary">
+                          {item.value}
                         </div>
                       </div>
                     ))}
                   </div>
-                </div>
 
-                {/* Tie-Breakers */}
-                <div className="mt-5 border-t border-white/10 pt-4">
-                  <div className="font-mono text-[10px] tracking-[0.16em] uppercase text-ink-muted mb-3">
-                    Tie-Breaker Priority
+                  <div className="mt-5 flex items-start gap-2.5 border border-white/10 bg-carbon-900/70 p-3 text-xs leading-relaxed text-ink-muted">
+                    <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-arena-orange" strokeWidth={1.75} />
+                    <span>
+                      BGMI is played in 4v4 Team Deathmatch (TDM) format only, so battle royale placement and elimination scoring do not apply.
+                    </span>
                   </div>
-                  <ol className="space-y-2">
-                    {game.scoring.tieBreakers.map((tb, i) => (
-                      <li
-                        key={i}
-                        className="flex items-start gap-2.5 text-[13px] text-ink-secondary"
-                      >
-                        <span className="font-mono text-[11px] font-semibold text-arena-orange tabular mt-0.5">
-                          {i + 1}.
-                        </span>
-                        <span>{tb}</span>
-                      </li>
-                    ))}
-                  </ol>
                 </div>
-
-                <div className="mt-5 flex items-start gap-2.5 border border-white/10 bg-carbon-900/70 p-3 text-xs leading-relaxed text-ink-muted">
-                  <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-arena-orange" strokeWidth={1.75} />
-                  <span>{game.scoring.note}</span>
-                </div>
-              </div>
+              )}
 
               {/* Download PDF Box */}
               <div className="border border-white/12 bg-carbon-950 p-5 flex items-center justify-between gap-4">

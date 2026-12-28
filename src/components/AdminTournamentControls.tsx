@@ -8,9 +8,7 @@ import {
   Megaphone,
   KeyRound,
   Trophy,
-  Crosshair,
   Flame,
-  Users,
 } from "lucide-react";
 import { type GameId, type LeaderboardEntryInput } from "@/config/event";
 import { type TournamentState, type AnnouncementLevel } from "@/lib/tournament-state";
@@ -94,12 +92,8 @@ export function AdminTournamentControls({
     published: false,
   });
 
-  // Leaderboard editor state
-  const [lbGame, setLbGame] = useState<GameId>("bgmi");
-  const [lbRows, setLbRows] = useState<Record<GameId, EditableRow[]>>({
-    bgmi: [],
-    freefire: [],
-  });
+  // Leaderboard editor state (Free Fire only — BGMI uses 4v4 TDM format)
+  const [lbRows, setLbRows] = useState<EditableRow[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -137,10 +131,7 @@ export function AdminTournamentControls({
             note: s.rooms.freefire.note,
             published: s.rooms.freefire.published,
           });
-          setLbRows({
-            bgmi: toEditable(s.leaderboard.entries.bgmi),
-            freefire: toEditable(s.leaderboard.entries.freefire),
-          });
+          setLbRows(toEditable(s.leaderboard.entries.freefire));
         }
       } catch {
         if (active) onError("Network error while loading tournament state.");
@@ -190,23 +181,20 @@ export function AdminTournamentControls({
   }
 
   if (mode === "leaderboard") {
-    const activeRows = lbRows[lbGame];
+    const activeRows = lbRows;
 
     const addRow = () => {
-      setLbRows((prev) => ({
+      setLbRows((prev) => [
         ...prev,
-        [lbGame]: [
-          ...prev[lbGame],
-          {
-            id: `${lbGame}-${Date.now()}`,
-            squadName: "",
-            tag: "",
-            placementsText: "",
-            eliminations: 0,
-            penalties: 0,
-          },
-        ],
-      }));
+        {
+          id: `freefire-${Date.now()}`,
+          squadName: "",
+          tag: "",
+          placementsText: "",
+          eliminations: 0,
+          penalties: 0,
+        },
+      ]);
     };
 
     const updateRow = (
@@ -214,19 +202,13 @@ export function AdminTournamentControls({
       field: keyof EditableRow,
       val: string | number
     ) => {
-      setLbRows((prev) => ({
-        ...prev,
-        [lbGame]: prev[lbGame].map((r) =>
-          r.id === id ? { ...r, [field]: val } : r
-        ),
-      }));
+      setLbRows((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, [field]: val } : r))
+      );
     };
 
     const removeRow = (id: string) => {
-      setLbRows((prev) => ({
-        ...prev,
-        [lbGame]: prev[lbGame].filter((r) => r.id !== id),
-      }));
+      setLbRows((prev) => prev.filter((r) => r.id !== id));
     };
 
     return (
@@ -235,37 +217,24 @@ export function AdminTournamentControls({
           <div>
             <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
               <Trophy className="h-4 w-4" />
-              Live Public Scoreboard Editor
+              Live Public Scoreboard Editor (Free Fire)
             </div>
             <p className="mt-1 text-xs text-ink-secondary">
               Enter finishing positions separated by commas (e.g.{" "}
-              <code className="font-mono text-ink-primary">1, 4, 2</code>). Total points and rankings calculate automatically on the main website.
+              <code className="font-mono text-ink-primary">1, 4, 2</code>). Total points and rankings calculate automatically on the main website. BGMI uses 4v4 TDM format and is not scored here.
             </p>
           </div>
 
-          <div className="inline-flex border border-white/15 bg-carbon-950 p-1">
-            {(["bgmi", "freefire"] as GameId[]).map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setLbGame(g)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 font-mono text-[11px] uppercase cursor-pointer ${
-                  lbGame === g
-                    ? "bg-arena-orange text-carbon-950 font-semibold"
-                    : "text-ink-secondary hover:text-ink-primary"
-                }`}
-              >
-                {g === "bgmi" ? <Crosshair className="h-3.5 w-3.5" /> : <Flame className="h-3.5 w-3.5" />}
-                {g === "bgmi" ? "BGMI" : "Free Fire"}
-              </button>
-            ))}
+          <div className="inline-flex items-center gap-1.5 border border-white/15 bg-carbon-950 px-3.5 py-1.5 font-mono text-[11px] uppercase text-ink-primary">
+            <Flame className="h-3.5 w-3.5 text-arena-orange" />
+            Free Fire
           </div>
         </div>
 
         <div className="space-y-3">
           {activeRows.length === 0 ? (
             <div className="border border-dashed border-white/15 bg-carbon-950 p-8 text-center text-sm text-ink-muted">
-              No {lbGame === "bgmi" ? "BGMI" : "Free Fire"} entries published yet. Click &ldquo;Add Row&rdquo; after verified matches finish.
+              No Free Fire entries published yet. Click &ldquo;Add Row&rdquo; after verified matches finish.
             </div>
           ) : (
             activeRows.map((row, idx) => (
@@ -371,12 +340,11 @@ export function AdminTournamentControls({
                 {
                   leaderboard: {
                     entries: {
-                      bgmi: fromEditable(lbRows.bgmi),
-                      freefire: fromEditable(lbRows.freefire),
+                      freefire: fromEditable(lbRows),
                     },
                   },
                 },
-                "Live leaderboard updated! Public scoreboard now reflects the latest standings."
+                "Live Free Fire leaderboard updated! Public scoreboard now reflects the latest standings."
               )
             }
             className="inline-flex items-center gap-2 bg-arena-orange px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-arena-orange-hot disabled:opacity-60 cut-btn-sm cursor-pointer"

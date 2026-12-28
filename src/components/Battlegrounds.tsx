@@ -50,7 +50,7 @@ export function Battlegrounds({ onSelectGame }: BattlegroundsProps) {
           index="01"
           eyebrow="Featured Titles"
           title="Choose Your Battleground"
-          description="Two mobile esports titles contested under one roof on 02 January 2027. Inspect rules, scoring formats, and match windows for each arena."
+          description="Two mobile esports titles contested under one roof on 02 January 2027. Inspect rules, match formats, and schedules for each arena."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -170,7 +170,7 @@ export function Battlegrounds({ onSelectGame }: BattlegroundsProps) {
                       style={{ backgroundColor: game.accentHex }}
                     >
                       <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2} />
-                      Rules &amp; Scoring
+                      {game.scoring ? "Rules & Scoring" : "Rules & Format"}
                     </button>
 
                     <button
@@ -182,15 +182,17 @@ export function Battlegrounds({ onSelectGame }: BattlegroundsProps) {
                       Schedule
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => jumpToSection("leaderboard", gameId)}
-                      className="inline-flex items-center gap-1.5 border border-white/15 bg-carbon-950/60 px-3.5 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink-secondary transition-colors hover:text-ink-primary hover:border-white/35 cut-btn-sm cursor-pointer"
-                    >
-                      <Trophy className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      Standings
-                      <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} />
-                    </button>
+                    {game.scoring && (
+                      <button
+                        type="button"
+                        onClick={() => jumpToSection("leaderboard", gameId)}
+                        className="inline-flex items-center gap-1.5 border border-white/15 bg-carbon-950/60 px-3.5 py-2.5 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink-secondary transition-colors hover:text-ink-primary hover:border-white/35 cut-btn-sm cursor-pointer"
+                      >
+                        <Trophy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        Standings
+                        <ArrowUpRight className="h-3 w-3" strokeWidth={1.75} />
+                      </button>
+                    )}
                   </div>
                 </div>
               </motion.article>

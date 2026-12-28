@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, Crosshair, Flame, Info, ShieldCheck } from "lucide-react";
+import { Trophy, Flame, Info, ShieldCheck } from "lucide-react";
 import { EVENT_CONFIG, type GameId } from "@/config/event";
 import { computeLeaderboard, formatPlacementScale } from "@/lib/scoring";
 import { formatIstTimestamp } from "@/lib/time";
@@ -14,23 +14,20 @@ interface LeaderboardProps {
   onGameChange: (gameId: GameId) => void;
 }
 
-export function Leaderboard({ activeGame, onGameChange }: LeaderboardProps) {
+export function Leaderboard(_props: LeaderboardProps) {
   const state = useTournamentState();
   const liveEntries =
     state?.leaderboard?.entries ?? EVENT_CONFIG.leaderboard.entries;
   const lastUpdatedIso =
     state?.leaderboard?.lastUpdatedIso ?? EVENT_CONFIG.leaderboard.lastUpdatedIso;
 
-  const game = EVENT_CONFIG.games[activeGame];
-  const rows = computeLeaderboard(activeGame, liveEntries[activeGame]);
+  const scoredGameId: GameId = "freefire";
+  const game = EVENT_CONFIG.games[scoredGameId];
+  const scoring = game.scoring!;
+  const rows = computeLeaderboard(scoredGameId, liveEntries[scoredGameId]);
   const topThree = rows.slice(0, 3);
   const hasResults = rows.length > 0;
-  const placementScale = formatPlacementScale(game.scoring);
-
-  const tabs: { id: GameId; label: string; icon: React.ElementType }[] = [
-    { id: "bgmi", label: "BGMI", icon: Crosshair },
-    { id: "freefire", label: "Free Fire", icon: Flame },
-  ];
+  const placementScale = formatPlacementScale(scoring);
 
   const getRankStyle = (rank: number) => {
     if (rank === 1) {
@@ -67,50 +64,22 @@ export function Leaderboard({ activeGame, onGameChange }: LeaderboardProps) {
           index="05"
           eyebrow="Official Standings"
           title="Dynamic Leaderboard"
-          description="Automated esports scoreboard powered by each title's official placement, elimination, penalty, and tie-breaker formulas."
+          description="Automated Free Fire scoreboard powered by official placement, elimination, penalty, and tie-breaker formulas. BGMI uses 4v4 TDM format."
           rightSlot={
-            <div
-              role="tablist"
-              aria-label="Select leaderboard game"
-              className="inline-flex border border-white/15 bg-carbon-900 p-1"
-            >
-              {tabs.map((tab) => {
-                const isActive = activeGame === tab.id;
-                const tabGame = EVENT_CONFIG.games[tab.id];
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => onGameChange(tab.id)}
-                    className={`relative inline-flex items-center gap-2 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.12em] uppercase transition-colors cursor-pointer ${
-                      isActive
-                        ? "text-carbon-950"
-                        : "text-ink-secondary hover:text-ink-primary"
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="leaderboard-tab-pill"
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute inset-0"
-                        style={{ backgroundColor: tabGame.accentHex }}
-                      />
-                    )}
-                    <Icon className="relative z-10 h-3.5 w-3.5" strokeWidth={2} />
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
+            <div className="inline-flex items-center gap-2 border border-white/15 bg-carbon-900 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink-primary">
+              <Flame
+                className="h-3.5 w-3.5"
+                style={{ color: game.accentHex }}
+                strokeWidth={2}
+              />
+              <span>{game.shortName} Standings</span>
             </div>
           }
         />
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeGame}
+            key={scoredGameId}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
@@ -123,7 +92,7 @@ export function Leaderboard({ activeGame, onGameChange }: LeaderboardProps) {
                 <span>
                   {game.shortName} formula:{" "}
                   <strong className="font-mono text-ink-primary font-medium">
-                    Placement Pts + (Elims × {game.scoring.eliminationPoint}) − Penalties
+                    Placement Pts + (Elims × {scoring.eliminationPoint}) − Penalties
                   </strong>
                 </span>
               </div>
@@ -284,7 +253,7 @@ export function Leaderboard({ activeGame, onGameChange }: LeaderboardProps) {
                                 </span>
                               ))}
                               <span className="border border-arena-orange/30 bg-arena-orange/10 px-2.5 py-1 font-mono text-[10.5px] text-arena-orange tabular">
-                                Elim: +{game.scoring.eliminationPoint}pt
+                                Elim: +{scoring.eliminationPoint}pt
                               </span>
                             </div>
                           </div>

@@ -127,23 +127,25 @@ function buildPdf(doc) {
     y -= 12;
   }
 
-  // Scoring matrix section
-  ensureSpace(140);
-  ops.push("1.00 0.35 0.12 rg");
-  ops.push(`${marginX} ${y - 2} 4 14 re f`);
-  drawText("SCORING SYSTEM & TIE-BREAKERS", "F2", 11, "0.08 0.09 0.11", marginX + 12, y + 1);
-  y -= 22;
-  drawText(`Formula: Total Points = Placement Points + (Eliminations x ${doc.elimPoint}) - Penalties`, "F2", 9.5, "0.1 0.1 0.12", marginX + 6, y);
-  y -= 18;
-  drawText(`Placement Matrix: ${doc.placementLine}`, "F1", 9.2, "0.2 0.22 0.26", marginX + 6, y);
-  y -= 20;
-  drawText("Tie-Breaker Priority:", "F2", 9.5, "0.1 0.1 0.12", marginX + 6, y);
-  y -= 15;
-  doc.tieBreakers.forEach((tb, i) => {
-    ensureSpace(18);
-    drawText(`${i + 1}. ${tb}`, "F1", 9.2, "0.2 0.22 0.26", marginX + 14, y);
-    y -= 14;
-  });
+  // Scoring matrix section (only for battle royale titles)
+  if (doc.scoring) {
+    ensureSpace(140);
+    ops.push("1.00 0.35 0.12 rg");
+    ops.push(`${marginX} ${y - 2} 4 14 re f`);
+    drawText("SCORING SYSTEM & TIE-BREAKERS", "F2", 11, "0.08 0.09 0.11", marginX + 12, y + 1);
+    y -= 22;
+    drawText(`Formula: Total Points = Placement Points + (Eliminations x ${doc.scoring.elimPoint}) - Penalties`, "F2", 9.5, "0.1 0.1 0.12", marginX + 6, y);
+    y -= 18;
+    drawText(`Placement Matrix: ${doc.scoring.placementLine}`, "F1", 9.2, "0.2 0.22 0.26", marginX + 6, y);
+    y -= 20;
+    drawText("Tie-Breaker Priority:", "F2", 9.5, "0.1 0.1 0.12", marginX + 6, y);
+    y -= 15;
+    doc.scoring.tieBreakers.forEach((tb, i) => {
+      ensureSpace(18);
+      drawText(`${i + 1}. ${tb}`, "F1", 9.2, "0.2 0.22 0.26", marginX + 14, y);
+      y -= 14;
+    });
+  }
 
   // Push last page
   if (ops.length > 0) pages.push(ops.join("\n"));
@@ -198,15 +200,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const bgmiDoc = {
   title: "BGMI TDM RULEBOOK",
-  subtitle: "Battlegrounds Mobile India - 4v4 TDM (Strictly M416 Only) Rules & Scoring",
-  elimPoint: 1,
-  placementLine: "#1: 10 | #2: 6 | #3: 5 | #4: 4 | #5: 3 | #6: 2 | #7: 1 | #8: 1",
-  tieBreakers: [
-    "Higher number of TDM match victories",
-    "Higher total elimination points across played matches",
-    "Higher total placement points across played matches",
-    "Best finishing position in the most recent match",
-  ],
+  subtitle: "Battlegrounds Mobile India - 4v4 TDM (Strictly M416 Only) Rules",
   sections: [
     {
       heading: "1. Eligibility & Squad Roster",
@@ -262,14 +256,16 @@ const bgmiDoc = {
 const ffDoc = {
   title: "FREE FIRE RULEBOOK",
   subtitle: "Free Fire - Competitive Rules & Scoring Reference",
-  elimPoint: 1,
-  placementLine: "#1: 12 | #2: 9 | #3: 8 | #4: 7 | #5: 6 | #6: 5 | #7: 4 | #8: 3 | #9: 2 | #10: 1",
-  tieBreakers: [
-    "Higher number of Booyahs (1st place finishes)",
-    "Higher total elimination points across played matches",
-    "Higher total placement points across played matches",
-    "Best finishing position in the final completed match",
-  ],
+  scoring: {
+    elimPoint: 1,
+    placementLine: "#1: 12 | #2: 9 | #3: 8 | #4: 7 | #5: 6 | #6: 5 | #7: 4 | #8: 3 | #9: 2 | #10: 1",
+    tieBreakers: [
+      "Higher number of Booyahs (1st place finishes)",
+      "Higher total elimination points across played matches",
+      "Higher total placement points across played matches",
+      "Best finishing position in the final completed match",
+    ],
+  },
   sections: [
     {
       heading: "1. Eligibility & Squad Roster",

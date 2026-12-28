@@ -35,6 +35,9 @@ export function computeLeaderboard(
   entries: LeaderboardEntryInput[] = EVENT_CONFIG.leaderboard.entries[gameId]
 ): ComputedLeaderboardRow[] {
   const scoring = EVENT_CONFIG.games[gameId].scoring;
+  if (!scoring) {
+    return [];
+  }
 
   const computed = entries.map((entry) => {
     const placementPoints =
@@ -70,25 +73,14 @@ export function computeLeaderboard(
   computed.sort((a, b) => {
     if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
 
-    if (gameId === "freefire") {
-      // Free Fire tie-breaker order: Booyahs -> Eliminations -> Placement Pts -> Best last match
-      if (b.wins !== a.wins) return b.wins - a.wins;
-      if (b.eliminationPoints !== a.eliminationPoints)
-        return b.eliminationPoints - a.eliminationPoints;
-      if (b.placementPoints !== a.placementPoints)
-        return b.placementPoints - a.placementPoints;
-      if (a.lastMatchPlacement !== b.lastMatchPlacement)
-        return a.lastMatchPlacement - b.lastMatchPlacement;
-    } else {
-      // BGMI tie-breaker order: Placement Pts -> Wins -> Eliminations -> Best last match
-      if (b.placementPoints !== a.placementPoints)
-        return b.placementPoints - a.placementPoints;
-      if (b.wins !== a.wins) return b.wins - a.wins;
-      if (b.eliminationPoints !== a.eliminationPoints)
-        return b.eliminationPoints - a.eliminationPoints;
-      if (a.lastMatchPlacement !== b.lastMatchPlacement)
-        return a.lastMatchPlacement - b.lastMatchPlacement;
-    }
+    // Tie-breaker order: Booyahs -> Eliminations -> Placement Pts -> Best last match
+    if (b.wins !== a.wins) return b.wins - a.wins;
+    if (b.eliminationPoints !== a.eliminationPoints)
+      return b.eliminationPoints - a.eliminationPoints;
+    if (b.placementPoints !== a.placementPoints)
+      return b.placementPoints - a.placementPoints;
+    if (a.lastMatchPlacement !== b.lastMatchPlacement)
+      return a.lastMatchPlacement - b.lastMatchPlacement;
 
     return a.squadName.localeCompare(b.squadName);
   });

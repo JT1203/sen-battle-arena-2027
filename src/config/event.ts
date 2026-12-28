@@ -48,7 +48,7 @@ export interface GameConfig {
   overview: string;
   highlights: { label: string; value: string }[];
   squadDetails?: SquadDetailsConfig;
-  scoring: ScoringRules;
+  scoring?: ScoringRules;
   rules: RuleSection[];
   pdfPath: string;
   pdfFileName: string;
@@ -315,26 +315,6 @@ export const EVENT_CONFIG: EventConfig = {
         { label: "Gear Rule", value: "No Level 3 Helmet / Vest" },
         { label: "Pickup Rule", value: "No House Guns Allowed" },
       ],
-      scoring: {
-        eliminationPoint: 1,
-        placementPoints: {
-          1: 10,
-          2: 6,
-          3: 5,
-          4: 4,
-          5: 3,
-          6: 2,
-          7: 1,
-          8: 1,
-        },
-        tieBreakers: [
-          "Higher number of TDM match victories",
-          "Higher total elimination points across played matches",
-          "Higher total placement points across played matches",
-          "Best finishing position in the most recent match",
-        ],
-        note: "BGMI is played in TDM format only (strictly M416, no Level 3 helmet/vest, no house guns). Confirm final approved scoring values in the official college rulebook PDF before match day.",
-      },
       rules: [
         {
           id: "eligibility",
@@ -643,7 +623,7 @@ export const EVENT_CONFIG: EventConfig = {
       category: "Event Day",
       question: "Which games are featured in SEN BATTLE ARENA 2027?",
       answer:
-        "Two competitive mobile titles are featured: BGMI (TDM only — strictly M416, no Level 3 helmet or vest, no house guns) and Free Fire. Each title has its own interactive rulebook, scoring breakdown, match schedule slot, and dedicated leaderboard.",
+        "Two competitive mobile titles are featured: BGMI (TDM only — strictly M416, no Level 3 helmet or vest, no house guns) and Free Fire. Each title has its own interactive rulebook and match schedule slot, and Free Fire includes a placement and elimination scoring leaderboard.",
     },
     {
       id: "faq-date-venue",
@@ -678,7 +658,7 @@ export const EVENT_CONFIG: EventConfig = {
       category: "Rules",
       question: "How are tournament rankings calculated?",
       answer:
-        "Standings are computed automatically using each game's placement point matrix plus elimination points, minus any official referee penalties. Ties are resolved in order using each game's published tie-breaker rules.",
+        "Free Fire standings are computed automatically using its placement point matrix plus elimination points, minus any official referee penalties, with ties resolved using the published tie-breaker order. BGMI uses the 4v4 TDM match format and does not use a battle royale scoring matrix.",
     },
   ],
 };
