@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Trophy, Flame, Info, ShieldCheck } from "lucide-react";
+import { Trophy, Flame, ShieldCheck } from "lucide-react";
 import { EVENT_CONFIG, type GameId } from "@/config/event";
 import { computeLeaderboard, formatPlacementScale } from "@/lib/scoring";
 import { formatIstTimestamp } from "@/lib/time";
@@ -283,19 +283,6 @@ export function Leaderboard(_props: LeaderboardProps) {
                   </tbody>
                 </table>
               </div>
-            </div>
-
-            {/* Scoring honesty note */}
-            <div className="mt-4 flex items-start gap-2.5 text-xs text-ink-muted">
-              <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-arena-orange" strokeWidth={1.75} />
-              <span>
-                Rankings and totals are calculated automatically from{" "}
-                <code className="font-mono text-ink-secondary">
-                  src/config/event.ts
-                </code>{" "}
-                using <code className="font-mono text-ink-secondary">src/lib/scoring.ts</code>{" "}
-                once official match data is entered.
-              </span>
             </div>
           </motion.div>
         </AnimatePresence>
