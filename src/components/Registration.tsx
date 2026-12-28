@@ -40,17 +40,13 @@ export function Registration() {
 
   // Find My Ticket lookup state
   const [lookupPhone, setLookupPhone] = useState("");
-  const [lookupCollegeId, setLookupCollegeId] = useState("");
   const [lookupBusy, setLookupBusy] = useState(false);
   const [lookupError, setLookupError] = useState("");
 
   const isSquadForm = true;
 
-  // Shared fields (Student / Captain)
-  const [fullName, setFullName] = useState("");
-  const [collegeId, setCollegeId] = useState("");
+  // Shared contact field (Captain / IGL)
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
 
   // BGMI fields
   const [bgmiIgn, setBgmiIgn] = useState("");
@@ -109,10 +105,7 @@ export function Registration() {
   };
 
   const resetForm = () => {
-    setFullName("");
-    setCollegeId("");
     setPhone("");
-    setEmail("");
     setBgmiIgn("");
     setBgmiUid("");
     setSquadName("");
@@ -132,7 +125,6 @@ export function Registration() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           phone: lookupPhone,
-          collegeId: lookupCollegeId,
         }),
       });
       const data = await res.json();
@@ -163,25 +155,17 @@ export function Registration() {
       const payload = !isSquadForm
         ? {
             game: "bgmi",
-            fullName,
-            collegeId,
             phone,
-            email,
             ign: bgmiIgn,
             uid: bgmiUid,
             acceptedRules,
           }
         : {
             game: selectedGame,
-            fullName,
-            collegeId,
             phone,
-            email,
             squadName,
             squadTag,
-            players: players.map((p, idx) =>
-              idx === 0 && !p.fullName.trim() ? { ...p, fullName } : p
-            ),
+            players,
             acceptedRules,
           };
 
@@ -295,7 +279,7 @@ export function Registration() {
                 Find My Ticket
               </h3>
               <p className="mt-2 text-sm text-ink-secondary">
-                Switched phones or cleared browser storage? Enter your registered mobile number and college ID to pull up your scannable QR ticket instantly.
+                Switched phones or cleared browser storage? Enter your registered mobile number to pull up your scannable QR ticket instantly.
               </p>
 
               <form onSubmit={handleLookup} className="mt-6 space-y-4">
@@ -310,21 +294,6 @@ export function Registration() {
                     placeholder="10-digit number"
                     value={lookupPhone}
                     onChange={(e) => setLookupPhone(e.target.value)}
-                    className={inputCls}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="lookup-collegeid" className={labelCls}>
-                    Registered College Roll / Student ID *
-                  </label>
-                  <input
-                    id="lookup-collegeid"
-                    type="text"
-                    required
-                    placeholder="e.g. SVD2027-042"
-                    value={lookupCollegeId}
-                    onChange={(e) => setLookupCollegeId(e.target.value)}
                     className={inputCls}
                   />
                 </div>
@@ -570,80 +539,29 @@ export function Registration() {
                   </div>
                 </div>
 
-                {/* Primary Student / Captain Contact Details */}
+                {/* Primary Captain / Contact Detail */}
                 <div className="border-t border-white/10 pt-5">
                   <div className="font-mono text-[10.5px] tracking-[0.16em] uppercase text-ink-muted mb-4">
-                    02 · {isSquadForm ? "Captain / IGL Details" : "Student Details"}
+                    02 · {isSquadForm ? "Captain / IGL Contact" : "Student Contact"}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="reg-fullname" className={labelCls}>
-                        {isSquadForm ? "Captain Full Name *" : "Full Name *"}
-                      </label>
-                      <input
-                        id="reg-fullname"
-                        type="text"
-                        required
-                        autoComplete="name"
-                        placeholder="e.g. Aarav Patel"
-                        value={fullName}
-                        onChange={(e) => {
-                          setFullName(e.target.value);
-                          if (isSquadForm) {
-                            updatePlayer(0, "fullName", e.target.value);
-                          }
-                        }}
-                        className={inputCls}
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="reg-collegeid" className={labelCls}>
-                        College Roll / Student ID *
-                      </label>
-                      <input
-                        id="reg-collegeid"
-                        type="text"
-                        required
-                        placeholder="e.g. SVD2027-042"
-                        value={collegeId}
-                        onChange={(e) => setCollegeId(e.target.value)}
-                        className={inputCls}
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="reg-phone" className={labelCls}>
-                        Mobile / WhatsApp Number *
-                      </label>
-                      <input
-                        id="reg-phone"
-                        type="tel"
-                        required
-                        inputMode="tel"
-                        autoComplete="tel"
-                        placeholder="10-digit number"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        className={inputCls}
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="reg-email" className={labelCls}>
-                        Email Address *
-                      </label>
-                      <input
-                        id="reg-email"
-                        type="email"
-                        required
-                        autoComplete="email"
-                        placeholder="student@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className={inputCls}
-                      />
-                    </div>
+                  <div className="max-w-md">
+                    <label htmlFor="reg-phone" className={labelCls}>
+                      Mobile / WhatsApp Number *
+                    </label>
+                    <input
+                      id="reg-phone"
+                      type="tel"
+                      required
+                      inputMode="tel"
+                      autoComplete="tel"
+                      placeholder="10-digit number"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className={inputCls}
+                    />
+                    <p className="mt-2 text-[11px] text-ink-muted">
+                      Used for custom room alerts and ticket recovery. Player 01 below is recorded as the Captain / IGL.
+                    </p>
                   </div>
                 </div>
 
@@ -882,7 +800,7 @@ export function Registration() {
                   <ul className="space-y-2 text-xs leading-relaxed text-ink-secondary">
                     <li className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-arena-orange" />
-                      <span>Duplicate entries for the same phone number, college ID, or squad name are automatically blocked per game.</span>
+                      <span>Duplicate entries for the same phone number or squad name are automatically blocked per game.</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-arena-orange" />

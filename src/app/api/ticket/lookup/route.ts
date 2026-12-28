@@ -16,23 +16,26 @@ export async function POST(req: Request) {
   const phoneDigits = String(body.phone ?? "").replace(/\D/g, "").slice(-10);
   const collegeId = String(body.collegeId ?? "").trim().toUpperCase();
 
-  if (phoneDigits.length !== 10 || collegeId.length < 2) {
+  if (phoneDigits.length !== 10) {
     return NextResponse.json(
-      { error: "Enter both your registered 10-digit mobile number and college ID." },
+      { error: "Enter your registered 10-digit mobile number." },
       { status: 400 }
     );
   }
 
   const records = readRegistrations();
-  const matches = records.filter(
-    (r) =>
-      r.phone.replace(/\D/g, "").slice(-10) === phoneDigits &&
-      r.collegeId.trim().toUpperCase() === collegeId
-  );
+  const matches = records.filter((r) => {
+    const phoneMatch = r.phone.replace(/\D/g, "").slice(-10) === phoneDigits;
+    if (!phoneMatch) return false;
+    if (collegeId) {
+      return r.collegeId.trim().toUpperCase() === collegeId;
+    }
+    return true;
+  });
 
   if (matches.length === 0) {
     return NextResponse.json(
-      { error: "No ticket matched that mobile number and college ID." },
+      { error: "No ticket matched that mobile number." },
       { status: 404 }
     );
   }

@@ -275,10 +275,16 @@ function VerifyTicketContent() {
                   </div>
                   <div className="border border-white/10 bg-carbon-950 p-3">
                     <div className="font-mono text-[9.5px] uppercase text-ink-muted">
-                      {ticket.entryType === "squad" ? "Captain ID" : "Phone"}
+                      {ticket.entryType === "squad"
+                        ? ticket.collegeId
+                          ? "Captain ID"
+                          : "Captain Contact"
+                        : "Phone"}
                     </div>
                     <div className="font-mono text-ink-primary mt-0.5">
-                      {ticket.entryType === "squad" ? ticket.collegeId : ticket.phoneMasked}
+                      {ticket.entryType === "squad"
+                        ? ticket.collegeId || ticket.phoneMasked
+                        : ticket.phoneMasked}
                     </div>
                   </div>
                 </div>

@@ -98,10 +98,15 @@ export function createRegistration(input: CreateRegistrationInput): {
   const cleanCollegeId = input.collegeId.trim().toUpperCase();
   const resolvedEntryType: "individual" | "squad" = input.entryType ?? "squad";
 
-  // Prevent duplicate entries for the same game by college ID or phone
+  // Prevent duplicate entries for the same game by college ID (if provided), phone, or squad name
   const duplicate = records.find((r) => {
     if (r.game !== input.game) return false;
-    if (r.collegeId.trim().toUpperCase() === cleanCollegeId) return true;
+    if (
+      cleanCollegeId &&
+      r.collegeId.trim().toUpperCase() === cleanCollegeId
+    ) {
+      return true;
+    }
     if (r.phone.replace(/\D/g, "").slice(-10) === cleanPhone) return true;
     if (
       resolvedEntryType === "squad" &&
@@ -118,8 +123,8 @@ export function createRegistration(input: CreateRegistrationInput): {
     return {
       error:
         resolvedEntryType === "squad"
-          ? `A ${input.game === "freefire" ? "Free Fire" : "BGMI"} squad registration already exists for this squad name, college ID, or phone number (Ticket: ${duplicate.ticketId}).`
-          : `A BGMI registration already exists for this college ID or phone number (Ticket: ${duplicate.ticketId}).`,
+          ? `A ${input.game === "freefire" ? "Free Fire" : "BGMI"} squad registration already exists for this squad name or phone number (Ticket: ${duplicate.ticketId}).`
+          : `A BGMI registration already exists for this phone number (Ticket: ${duplicate.ticketId}).`,
       status: 409,
     };
   }

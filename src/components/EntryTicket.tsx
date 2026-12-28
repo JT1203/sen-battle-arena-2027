@@ -140,7 +140,9 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
       ctx.fillStyle = "#A9B0BC";
       if (isSquad) {
         ctx.fillText(
-          `Captain / IGL: ${ticket.fullName}  ·  ID: ${ticket.collegeId}`,
+          ticket.collegeId
+            ? `Captain / IGL: ${ticket.fullName}  ·  ID: ${ticket.collegeId}`
+            : `Captain / IGL: ${ticket.fullName}  ·  Contact: ${ticket.phoneMasked}`,
           80,
           534
         );
@@ -317,10 +319,16 @@ export function EntryTicket({ ticket, origin }: RequestLikeProps & EntryTicketPr
                 </div>
                 <div className="border border-white/10 bg-carbon-900/75 px-3.5 py-2.5">
                   <div className="font-mono text-[9.5px] tracking-[0.15em] uppercase text-ink-muted">
-                    {isSquad ? "Captain College ID" : "In-Game Name (IGN)"}
+                    {isSquad
+                      ? ticket.collegeId
+                        ? "Captain College ID"
+                        : "Captain Contact"
+                      : "In-Game Name (IGN)"}
                   </div>
                   <div className="font-medium text-ink-primary mt-0.5">
-                    {isSquad ? ticket.collegeId : ticket.ign}
+                    {isSquad
+                      ? ticket.collegeId || ticket.phoneMasked
+                      : ticket.ign}
                   </div>
                 </div>
                 {!isSquad && (

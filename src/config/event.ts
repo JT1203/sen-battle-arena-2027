@@ -415,7 +415,7 @@ export const EVENT_CONFIG: EventConfig = {
           },
           {
             label: "Captain / IGL Details",
-            detail: "Full name, college ID/roll number, and active WhatsApp number for room alerts",
+            detail: "Active WhatsApp number for room alerts (Player 01 is recorded as Captain / IGL)",
             required: true,
           },
           {

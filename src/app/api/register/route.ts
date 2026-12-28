@@ -51,31 +51,18 @@ export async function POST(req: Request) {
     );
   }
 
-  const fullName = String(body.fullName ?? "").trim();
   const collegeId = String(body.collegeId ?? "").trim();
   const phone = String(body.phone ?? "").trim();
   const email = String(body.email ?? "").trim();
   const acceptedRules = Boolean(body.acceptedRules);
 
-  if (fullName.length < 2) {
-    return NextResponse.json(
-      { error: "Please enter a valid full name (at least 2 characters)." },
-      { status: 400 }
-    );
-  }
-  if (collegeId.length < 2) {
-    return NextResponse.json(
-      { error: "Please enter your college roll number or student ID." },
-      { status: 400 }
-    );
-  }
   if (!isValidPhone(phone)) {
     return NextResponse.json(
       { error: "Please enter a valid 10-digit Indian mobile/WhatsApp number." },
       { status: 400 }
     );
   }
-  if (!isValidEmail(email)) {
+  if (email && !isValidEmail(email)) {
     return NextResponse.json(
       { error: "Please enter a valid email address." },
       { status: 400 }
@@ -145,6 +132,8 @@ export async function POST(req: Request) {
     players.push({ fullName: pName, ign: pIgn, uid: pUid });
   }
 
+  const fullName = String(body.fullName ?? "").trim() || players[0].fullName;
+
   const result = createRegistration({
     game: game as GameId,
     entryType: "squad",
@@ -162,18 +151,22 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
-  const emailStatus = await sendTicketEmail(result.record, resolveOrigin(req));
-  saveEmailStatus(result.record.ticketId, emailStatus);
+  let emailStatusResponse = null;
+  if (email) {
+    const emailStatus = await sendTicketEmail(result.record, resolveOrigin(req));
+    saveEmailStatus(result.record.ticketId, emailStatus);
+    emailStatusResponse = {
+      sent: emailStatus.sent,
+      mode: emailStatus.mode,
+      to: emailStatus.to,
+      from: "",
+    };
+  }
 
   return NextResponse.json(
     {
       ticket: toPublicTicket(result.record),
-      emailStatus: {
-        sent: emailStatus.sent,
-        mode: emailStatus.mode,
-        to: emailStatus.to,
-        from: "",
-      },
+      emailStatus: emailStatusResponse,
     },
     { status: 201 }
   );
