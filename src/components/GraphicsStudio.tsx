@@ -118,14 +118,26 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
   const liveState = useTournamentState();
   const [tab, setTab] = useState<StudioTab>("certificate");
 
-  // Load official uploaded college logo + trigger re-render once self-hosted fonts finish loading
+  // Load official uploaded college logo & Principal signatures + trigger re-render once self-hosted fonts finish loading
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
+  const [signDarkImg, setSignDarkImg] = useState<HTMLImageElement | null>(null);
+  const [signLightImg, setSignLightImg] = useState<HTMLImageElement | null>(null);
   const [fontsLoaded, setFontsLoaded] = useState(false);
   useEffect(() => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => setLogoImg(img);
     img.src = "/images/sen-college-logo.png";
+
+    const sDark = new Image();
+    sDark.crossOrigin = "anonymous";
+    sDark.onload = () => setSignDarkImg(sDark);
+    sDark.src = "/images/principal-sign-dark.png";
+
+    const sLight = new Image();
+    sLight.crossOrigin = "anonymous";
+    sLight.onload = () => setSignLightImg(sLight);
+    sLight.src = "/images/principal-sign-light.png";
 
     if (typeof document !== "undefined" && document.fonts?.ready) {
       document.fonts.ready.then(() => setFontsLoaded(true));
@@ -377,7 +389,13 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     ctx.fillText("2027", W / 2, 1166);
     ctx.restore();
 
-    // Right Signature
+    // Right Signature (with official Principal signature image)
+    const activeSign = isFormal ? signDarkImg : signLightImg;
+    if (activeSign && activeSign.complete && activeSign.naturalWidth > 0) {
+      const sigW = 300;
+      const sigH = (activeSign.naturalHeight / activeSign.naturalWidth) * sigW;
+      ctx.drawImage(activeSign, W - 420 - sigW / 2, 1144 - sigH, sigW, sigH);
+    }
     ctx.strokeStyle = isFormal ? "#7A8294" : "rgba(255,255,255,0.35)";
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -406,6 +424,8 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     certSigLeft,
     certSigRight,
     logoImg,
+    signDarkImg,
+    signLightImg,
   ]);
 
   // --- Draw Free Fire Point Table Poster (1600x1080) ---
