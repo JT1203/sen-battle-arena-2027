@@ -112,8 +112,31 @@ export async function GET(req: Request) {
   const adminPin = req.headers.get("x-admin-pin") ?? "";
   const isAdmin = adminPin === getAdminPin();
 
+  // Always merge live Free Fire registrations so previously-registered teams also appear
+  const registeredFreeFireTeams = getRegisteredFreeFireTeams();
+  const activeScoring = state.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
+  const mergedFreeFireEntries = buildEntriesFromMatches(
+    state.freefireMatches ?? [],
+    activeScoring,
+    registeredFreeFireTeams
+  );
+  const mergedLeaderboard = {
+    lastUpdatedIso: state.leaderboard.lastUpdatedIso,
+    entries: {
+      bgmi: state.leaderboard.entries.bgmi,
+      freefire: mergedFreeFireEntries,
+    },
+  };
+
   if (isAdmin) {
-    return NextResponse.json({ isAdmin: true, state });
+    return NextResponse.json({
+      isAdmin: true,
+      registeredFreeFireTeams,
+      state: {
+        ...state,
+        leaderboard: mergedLeaderboard,
+      },
+    });
   }
 
   // Optional checked-in ticket verification to reveal room credentials for that game
@@ -155,7 +178,7 @@ export async function GET(req: Request) {
       rooms: publicRooms,
       freefireScoring: state.freefireScoring,
       freefireMatches: state.freefireMatches ?? [],
-      leaderboard: state.leaderboard,
+      leaderboard: mergedLeaderboard,
     },
   });
 }

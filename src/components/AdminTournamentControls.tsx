@@ -97,66 +97,75 @@ export function AdminTournamentControls({
   const [matchNumber, setMatchNumber] = useState<number>(1);
   const [matchSlots, setMatchSlots] = useState<MatchSlotDraft[]>(makeEmptySlots(12));
 
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch("/api/tournament-state", {
-          headers: { "x-admin-pin": pin },
-          cache: "no-store",
-        });
-        const json = await res.json();
-        if (!res.ok) {
-          if (active) onError(json?.error || "Could not load tournament controls.");
-          return;
-        }
-        const s = json.state as TournamentState;
-        if (active && s) {
-          setAnnEnabled(s.announcement.enabled);
-          setAnnMessage(s.announcement.message);
-          setAnnLevel(s.announcement.level);
-          setBgmiRoom({
-            matchLabel: s.rooms.bgmi.matchLabel,
-            map: s.rooms.bgmi.map,
-            roomId: s.rooms.bgmi.roomId,
-            password: s.rooms.bgmi.password,
-            note: s.rooms.bgmi.note,
-            published: s.rooms.bgmi.published,
-          });
-          setFfRoom({
-            matchLabel: s.rooms.freefire.matchLabel,
-            map: s.rooms.freefire.map,
-            roomId: s.rooms.freefire.roomId,
-            password: s.rooms.freefire.password,
-            note: s.rooms.freefire.note,
-            published: s.rooms.freefire.published,
-          });
-          if (s.freefireScoring) {
-            setFfElimPt(s.freefireScoring.eliminationPoint);
-            setFfPlacements({ ...s.freefireScoring.placementPoints });
-          }
-          const loadedMatches = Array.isArray(s.freefireMatches) ? s.freefireMatches : [];
-          setMatches(loadedMatches);
-          setRegisteredTeams(
-            (s.leaderboard?.entries?.freefire ?? []).map((e) => ({
-              squadName: e.squadName,
-              tag: e.tag,
-            }))
-          );
-          const nextNum =
-            loadedMatches.length > 0
-              ? Math.max(...loadedMatches.map((m) => m.matchNumber)) + 1
-              : 1;
-          setMatchNumber(nextNum);
-        }
-      } catch {
-        if (active) onError("Network error while loading tournament state.");
-      } finally {
-        if (active) setLoading(false);
+  const fetchLiveState = async (showLoader = false): Promise<{
+    loadedMatches: FreeFireMatchRecord[];
+    loadedTeams: { squadName: string; tag?: string }[];
+  } | null> => {
+    if (showLoader) setLoading(true);
+    try {
+      const res = await fetch("/api/tournament-state", {
+        headers: { "x-admin-pin": pin },
+        cache: "no-store",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        onError(json?.error || "Could not load tournament controls.");
+        return null;
       }
-    };
-    void load();
+      const s = json.state as TournamentState;
+      const fromApi = Array.isArray(json.registeredFreeFireTeams)
+        ? (json.registeredFreeFireTeams as { squadName: string; tag?: string }[])
+        : [];
+      const fallbackTeams = (s?.leaderboard?.entries?.freefire ?? []).map((e) => ({
+        squadName: e.squadName,
+        tag: e.tag,
+      }));
+      const loadedTeams = fromApi.length > 0 ? fromApi : fallbackTeams;
+      const loadedMatches = Array.isArray(s?.freefireMatches) ? s.freefireMatches : [];
+
+      if (s) {
+        setAnnEnabled(s.announcement.enabled);
+        setAnnMessage(s.announcement.message);
+        setAnnLevel(s.announcement.level);
+        setBgmiRoom({
+          matchLabel: s.rooms.bgmi.matchLabel,
+          map: s.rooms.bgmi.map,
+          roomId: s.rooms.bgmi.roomId,
+          password: s.rooms.bgmi.password,
+          note: s.rooms.bgmi.note,
+          published: s.rooms.bgmi.published,
+        });
+        setFfRoom({
+          matchLabel: s.rooms.freefire.matchLabel,
+          map: s.rooms.freefire.map,
+          roomId: s.rooms.freefire.roomId,
+          password: s.rooms.freefire.password,
+          note: s.rooms.freefire.note,
+          published: s.rooms.freefire.published,
+        });
+        if (s.freefireScoring) {
+          setFfElimPt(s.freefireScoring.eliminationPoint);
+          setFfPlacements({ ...s.freefireScoring.placementPoints });
+        }
+        setMatches(loadedMatches);
+        setRegisteredTeams(loadedTeams);
+        const nextNum =
+          loadedMatches.length > 0
+            ? Math.max(...loadedMatches.map((m) => m.matchNumber)) + 1
+            : 1;
+        setMatchNumber(nextNum);
+      }
+      return { loadedMatches, loadedTeams };
+    } catch {
+      onError("Network error while loading tournament state.");
+      return null;
+    } finally {
+      if (showLoader) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchLiveState(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pin]);
 
@@ -179,27 +188,21 @@ export function AdminTournamentControls({
     return computeLeaderboard("freefire", entries, activeScoring);
   }, [matches, activeScoring, registeredTeams]);
 
-  const knownTeams = useMemo(() => {
+  const knownTeamsCount = useMemo(() => {
     const seen = new Set<string>();
-    const names: string[] = [];
     for (const r of registeredTeams) {
       const key = r.squadName.trim().toLowerCase();
-      if (key && !seen.has(key)) {
-        seen.add(key);
-        names.push(r.squadName.trim());
-      }
+      if (key) seen.add(key);
     }
     for (const m of matches) {
       for (const r of m.results) {
         const key = r.teamName.trim().toLowerCase();
-        if (key && !seen.has(key)) {
-          seen.add(key);
-          names.push(r.teamName.trim());
-        }
+        if (key) seen.add(key);
       }
     }
-    return names;
+    return seen.size;
   }, [matches, registeredTeams]);
+  void knownTeamsCount;
 
   const savePayload = async (
     payload: Record<string, unknown>,
@@ -232,14 +235,35 @@ export function AdminTournamentControls({
     }
   };
 
-  const openNewMatchEditor = () => {
+  const openNewMatchEditor = async () => {
     setEditingMatchId(null);
+    const fresh = await fetchLiveState(false);
+    const sourceMatches = fresh?.loadedMatches ?? matches;
+    const sourceTeams = fresh?.loadedTeams ?? registeredTeams;
+    const seen = new Set<string>();
+    const teamNames: string[] = [];
+    for (const r of sourceTeams) {
+      const key = r.squadName.trim().toLowerCase();
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        teamNames.push(r.squadName.trim());
+      }
+    }
+    for (const m of sourceMatches) {
+      for (const r of m.results) {
+        const key = r.teamName.trim().toLowerCase();
+        if (key && !seen.has(key)) {
+          seen.add(key);
+          teamNames.push(r.teamName.trim());
+        }
+      }
+    }
     const nextNum =
-      matches.length > 0
-        ? Math.max(...matches.map((m) => m.matchNumber)) + 1
+      sourceMatches.length > 0
+        ? Math.max(...sourceMatches.map((m) => m.matchNumber)) + 1
         : 1;
     setMatchNumber(nextNum);
-    setMatchSlots(makeEmptySlots(Math.max(12, knownTeams.length), knownTeams));
+    setMatchSlots(makeEmptySlots(Math.max(12, teamNames.length), teamNames));
     setSubTab("add-match");
   };
 
