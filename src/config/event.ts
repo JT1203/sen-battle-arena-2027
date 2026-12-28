@@ -389,17 +389,17 @@ export const EVENT_CONFIG: EventConfig = {
       shortName: "FREE FIRE",
       fullName: "Free Fire",
       publisherNote: "Fast-Paced Mobile Battle Royale",
-      tagline: "High tempo. Split-second utility. Relentless late circles.",
+      tagline: "Character skills ON. Gun attributes OFF. High-tempo Battle Royale.",
       accentHex: "#E03124",
       accentSoftHex: "#FF5A1F",
       modeLabel: "4-Player Squad Battle Royale",
       platform: "Smartphones Only (No Emulators)",
       overview:
-        "Fast-paced 4-player squad battle royale showdown rewarding coordinated timing, utility execution, clean rotations, and clutch finishes.",
+        "Fast-paced 4-player squad battle royale showdown. Main rules: Character skills are ON and gun attributes are OFF for all matches.",
       highlights: [
         { label: "Squad Format", value: "4-Player Squad (IGL + 3)" },
-        { label: "Platform", value: "Mobile (Touch Only)" },
-        { label: "Event Window", value: "09:00 AM – 05:00 PM IST" },
+        { label: "Character Skills", value: "ON (Allowed)" },
+        { label: "Gun Attributes", value: "OFF (Disabled)" },
         { label: "Scoring", value: "Placement + Eliminations" },
       ],
       squadDetails: {
@@ -460,12 +460,14 @@ export const EVENT_CONFIG: EventConfig = {
         },
         {
           id: "format",
-          title: "Game Format",
+          title: "Game Format (Main Rules)",
           items: [
+            "Character Skills: ON (enabled for all Free Fire matches).",
+            "Gun Attributes: OFF (gun-skin attributes disabled for all Free Fire matches).",
             "All confirmed Squad Battle Royale matches take place on-campus on 02 January 2027 within the 09:00 AM – 05:00 PM IST window.",
             "The squad captain receives confirmed lobby IDs, password credentials, and briefing updates prior to kickoff.",
             "All 4 squad members must report together inside the designated arena zone and keep match result screenshots until verified.",
-            "Specific round counts, map rotation, and character/gun-skin attribute settings will be confirmed in the official briefing.",
+            "Specific round counts and map rotation will be confirmed in the official briefing.",
           ],
         },
         {
@@ -541,7 +543,7 @@ export const EVENT_CONFIG: EventConfig = {
       title: "Free Fire Qualifiers",
       timeRange: "TBA (Within 09:00 AM – 05:00 PM IST)",
       status: "tba",
-      reportingNote: "Exact match start times and custom room call-in windows will be shared at official reporting.",
+      reportingNote: "Character skills ON · Gun attributes OFF. Exact match start times and custom room call-in windows will be shared at official reporting.",
       isConfirmed: false,
     },
     {
@@ -561,7 +563,7 @@ export const EVENT_CONFIG: EventConfig = {
       title: "Free Fire Championship Finals",
       timeRange: "TBA (Within 09:00 AM – 05:00 PM IST)",
       status: "tba",
-      reportingNote: "Finals reporting timing and room lock countdown will be announced on-campus.",
+      reportingNote: "Character skills ON · Gun attributes OFF. Finals reporting timing and room lock countdown will be announced on-campus.",
       isConfirmed: false,
     },
   ],
@@ -623,7 +625,7 @@ export const EVENT_CONFIG: EventConfig = {
       category: "Event Day",
       question: "Which games are featured in SEN BATTLE ARENA 2027?",
       answer:
-        "Two competitive mobile titles are featured: BGMI (TDM only — strictly M416, no Level 3 helmet or vest, no house guns) and Free Fire. Each title has its own interactive rulebook and match schedule slot, and Free Fire includes a placement and elimination scoring leaderboard.",
+        "Two competitive mobile titles are featured: BGMI (TDM only — strictly M416, no Level 3 helmet or vest, no house guns) and Free Fire (character skills ON, gun attributes OFF). Each title has its own interactive rulebook and match schedule slot, and Free Fire includes a placement and elimination scoring leaderboard.",
     },
     {
       id: "faq-date-venue",
