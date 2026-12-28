@@ -10,10 +10,15 @@ import {
   Trash2,
   Trophy,
   Sparkles,
+  Globe,
 } from "lucide-react";
 import { EVENT_CONFIG } from "@/config/event";
 import { computeLeaderboard } from "@/lib/scoring";
-import { useTournamentState } from "@/lib/useTournamentState";
+import {
+  refreshTournamentState,
+  useTournamentState,
+  type PublicTournamentState,
+} from "@/lib/useTournamentState";
 import { SectionHeader } from "@/components/SectionHeader";
 
 type StudioTab = "certificate" | "point-table" | "tdm-poster";
@@ -114,9 +119,25 @@ function downloadCanvas(canvas: HTMLCanvasElement, fileName: string) {
   link.click();
 }
 
-export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
+interface GraphicsStudioProps {
+  embedded?: boolean;
+  pin?: string;
+  onNotice?: (msg: string) => void;
+  onError?: (msg: string) => void;
+}
+
+export function GraphicsStudio({
+  embedded = false,
+  pin,
+  onNotice,
+  onError,
+}: GraphicsStudioProps) {
   const liveState = useTournamentState();
   const [tab, setTab] = useState<StudioTab>("certificate");
+  const [syncing, setSyncing] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [studioStatus, setStudioStatus] = useState<{ kind: "ok" | "err"; msg: string } | null>(null);
+  const autoSyncedRef = useRef(false);
 
   // Load official uploaded college logo & Principal signatures + trigger re-render once self-hosted fonts finish loading
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
@@ -772,11 +793,12 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     if (tab === "tdm-poster") renderTdmPoster();
   }, [tab, fontsLoaded, renderCertificate, renderPointTable, renderTdmPoster]);
 
-  const syncFromLiveStandings = () => {
-    const entries = liveState?.leaderboard?.entries?.freefire ?? EVENT_CONFIG.leaderboard.entries.freefire;
-    const computed = computeLeaderboard("freefire", entries, liveState?.freefireScoring);
+  const applyLiveStateToTable = useCallback((stateData: PublicTournamentState | null) => {
+    const scoring = stateData?.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
+    const entries = stateData?.leaderboard?.entries?.freefire ?? EVENT_CONFIG.leaderboard.entries.freefire;
+    const computed = computeLeaderboard("freefire", entries, scoring);
     const liveMatchCount =
-      liveState?.freefireMatches?.length ??
+      stateData?.freefireMatches?.length ??
       computed.reduce((mx, r) => Math.max(mx, r.matchesPlayed), 0);
     setTableMatchCount(liveMatchCount);
     setTableStage(
@@ -784,7 +806,7 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
         ? `LIVE STANDINGS · ${liveMatchCount} ${liveMatchCount === 1 ? "MATCH" : "MATCHES"}`
         : "OVERALL STANDINGS"
     );
-    if (computed.length === 0) return;
+    if (computed.length === 0) return { teams: 0, matches: liveMatchCount };
     setTableRows(
       computed.map((row) => ({
         id: row.id,
@@ -796,6 +818,105 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
         penalties: 0,
       }))
     );
+    return { teams: computed.length, matches: liveMatchCount };
+  }, []);
+
+  // Auto-sync once from server when opening Point Table tab if live teams exist
+  useEffect(() => {
+    if (tab !== "point-table" || autoSyncedRef.current) return;
+    if ((liveState?.leaderboard?.entries?.freefire?.length ?? 0) > 0) {
+      autoSyncedRef.current = true;
+      applyLiveStateToTable(liveState);
+    }
+  }, [tab, liveState, applyLiveStateToTable]);
+
+  const syncFromLiveStandings = async () => {
+    setSyncing(true);
+    setStudioStatus(null);
+    try {
+      const fresh = await refreshTournamentState();
+      if (!fresh) {
+        const msg = "Could not fetch live standings from server.";
+        setStudioStatus({ kind: "err", msg });
+        onError?.(msg);
+        return;
+      }
+      const res = applyLiveStateToTable(fresh);
+      autoSyncedRef.current = true;
+      const msg =
+        res.teams > 0
+          ? `Synced ${res.teams} ${res.teams === 1 ? "team" : "teams"} · ${res.matches} ${res.matches === 1 ? "match" : "matches"} from live site.`
+          : "No live Free Fire teams or matches found yet.";
+      setStudioStatus({ kind: "ok", msg });
+      onNotice?.(msg);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const publishPointTableToSite = async () => {
+    if (!pin) {
+      const msg = "Open Certs & Studio from /admin to publish directly to the live site.";
+      setStudioStatus({ kind: "err", msg });
+      onError?.(msg);
+      return;
+    }
+    const filled = tableRows.filter((r) => r.squadName.trim().length > 0);
+    if (filled.length === 0) {
+      const msg = "Add at least one team row before publishing to the live site.";
+      setStudioStatus({ kind: "err", msg });
+      onError?.(msg);
+      return;
+    }
+
+    setPublishing(true);
+    setStudioStatus(null);
+    try {
+      const scoring = liveState?.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
+      const elimPt = scoring.eliminationPoint > 0 ? scoring.eliminationPoint : 1;
+      const entriesPayload = filled.map((row, idx) => ({
+        id: row.id || `ff-studio-${idx + 1}`,
+        squadName: row.squadName.trim(),
+        matchesPlayed: Math.max(0, Math.floor(Number(row.matches) || 0)),
+        placements: Array.from({ length: Math.max(0, Math.floor(Number(row.wins) || 0)) }, () => 1),
+        placementPointsOverride: Math.max(0, Number(row.placePts) || 0),
+        eliminations: Math.max(0, Number(row.kills) || 0) / elimPt,
+        penalties: 0,
+      }));
+
+      const res = await fetch("/api/tournament-state", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-pin": pin,
+        },
+        body: JSON.stringify({
+          leaderboard: {
+            entries: {
+              freefire: entriesPayload,
+            },
+          },
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        const msg = json?.error || "Failed to publish point table to live site.";
+        setStudioStatus({ kind: "err", msg });
+        onError?.(msg);
+        return;
+      }
+
+      await refreshTournamentState();
+      const msg = `Published ${filled.length} ${filled.length === 1 ? "team" : "teams"} to the live leaderboard (/#leaderboard)!`;
+      setStudioStatus({ kind: "ok", msg });
+      onNotice?.(msg);
+    } catch {
+      const msg = "Network error while publishing to the live site.";
+      setStudioStatus({ kind: "err", msg });
+      onError?.(msg);
+    } finally {
+      setPublishing(false);
+    }
   };
 
   const handleDownload = () => {
@@ -1058,19 +1179,45 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
 
             {tab === "point-table" && (
               <>
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                   <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
                     Point Table Controls (Free Fire)
                   </div>
-                  <button
-                    type="button"
-                    onClick={syncFromLiveStandings}
-                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-ink-secondary hover:text-arena-orange cursor-pointer"
-                  >
-                    <RefreshCw className="h-3 w-3" />
-                    Sync Live
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={syncing}
+                      onClick={() => void syncFromLiveStandings()}
+                      className="inline-flex items-center gap-1 border border-white/15 bg-carbon-900 px-2.5 py-1 font-mono text-[10px] uppercase text-ink-secondary hover:border-arena-orange hover:text-ink-primary disabled:opacity-60 cursor-pointer"
+                    >
+                      <RefreshCw className={`h-3 w-3 ${syncing ? "animate-spin" : ""}`} />
+                      {syncing ? "Syncing..." : "Sync Live"}
+                    </button>
+                    {embedded && (
+                      <button
+                        type="button"
+                        disabled={publishing}
+                        onClick={() => void publishPointTableToSite()}
+                        className="inline-flex items-center gap-1 bg-emerald-500 px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-carbon-950 hover:bg-emerald-400 disabled:opacity-60 cursor-pointer"
+                      >
+                        <Globe className="h-3 w-3" />
+                        {publishing ? "Publishing..." : "Publish to Site"}
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {studioStatus && (
+                  <div
+                    className={`border px-3 py-2 text-xs ${
+                      studioStatus.kind === "ok"
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+                        : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                    }`}
+                  >
+                    {studioStatus.msg}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-3 gap-3">
                   <div>
@@ -1353,14 +1500,27 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
               </>
             )}
 
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="w-full inline-flex items-center justify-center gap-2 bg-arena-orange px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-arena-orange-hot cut-btn-sm cursor-pointer"
-            >
-              <Download className="h-4 w-4" strokeWidth={2} />
-              Download High-Res PNG
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              {tab === "point-table" && embedded && (
+                <button
+                  type="button"
+                  disabled={publishing}
+                  onClick={() => void publishPointTableToSite()}
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-500 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-emerald-400 disabled:opacity-60 cut-btn-sm cursor-pointer"
+                >
+                  <Globe className="h-4 w-4" strokeWidth={2} />
+                  {publishing ? "Publishing..." : "Publish on Site"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-arena-orange px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-arena-orange-hot cut-btn-sm cursor-pointer"
+              >
+                <Download className="h-4 w-4" strokeWidth={2} />
+                Download PNG
+              </button>
+            </div>
           </div>
 
           {/* RIGHT: Live High-Res Canvas Preview */}

@@ -3,6 +3,7 @@ import { findRegistrationById, getAdminPin, verifyTicketCode } from "@/lib/store
 import {
   buildEntriesFromMatches,
   getRegisteredFreeFireTeams,
+  mergeRegisteredIntoEntries,
   readTournamentState,
   writeTournamentState,
   type AnnouncementLevel,
@@ -112,14 +113,21 @@ export async function GET(req: Request) {
   const adminPin = req.headers.get("x-admin-pin") ?? "";
   const isAdmin = adminPin === getAdminPin();
 
-  // Always merge live Free Fire registrations so previously-registered teams also appear
+  // Always merge live Free Fire registrations while preserving manually-published Studio standings
   const registeredFreeFireTeams = await getRegisteredFreeFireTeams();
   const activeScoring = state.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
-  const mergedFreeFireEntries = buildEntriesFromMatches(
-    state.freefireMatches ?? [],
-    activeScoring,
-    registeredFreeFireTeams
+  const hasMatches = (state.freefireMatches?.length ?? 0) > 0;
+  const savedFf = state.leaderboard.entries.freefire ?? [];
+  const hasManualStudioRows = savedFf.some(
+    (e) => typeof e.placementPointsOverride === "number" || (!hasMatches && e.matchesPlayed > 0)
   );
+  const mergedFreeFireEntries = hasManualStudioRows
+    ? mergeRegisteredIntoEntries(savedFf, registeredFreeFireTeams)
+    : buildEntriesFromMatches(
+        state.freefireMatches ?? [],
+        activeScoring,
+        registeredFreeFireTeams
+      );
   const mergedLeaderboard = {
     lastUpdatedIso: state.leaderboard.lastUpdatedIso,
     entries: {
@@ -250,7 +258,7 @@ export async function PUT(req: Request) {
   }
 
   const activeScoring = next.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
-  if (matchesChanged || (scoringChanged && (next.freefireMatches?.length ?? 0) > 0)) {
+  if (matchesChanged || (scoringChanged && (next.freefireMatches?.length ?? 0) > 0 && !body.leaderboard)) {
     next.leaderboard = {
       lastUpdatedIso: nowIso,
       entries: {

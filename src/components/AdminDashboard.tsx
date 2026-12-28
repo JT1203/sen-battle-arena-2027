@@ -703,7 +703,12 @@ export function AdminDashboard() {
                 onError={setError}
               />
             ) : activeTab === "studio" ? (
-              <GraphicsStudio embedded />
+              <GraphicsStudio
+                embedded
+                pin={pin}
+                onNotice={setNotice}
+                onError={setError}
+              />
             ) : activeTab === "controls" ? (
               <AdminTournamentControls
                 mode="controls"
@@ -723,21 +728,49 @@ export function AdminDashboard() {
                 </div>
 
                 <QrScanner
-                  onScan={(decoded) => {
+                  onScan={async (decoded) => {
                     setError("");
                     setNotice("");
                     const match = decoded.match(/SEN27-(?:BG|FF)-[A-Z0-9]+/i);
-                    const id = match ? match[0] : decoded.trim();
+                    const id = (match ? match[0] : decoded.trim()).toUpperCase();
                     const found = records.find(
-                      (r) => r.ticketId.toUpperCase() === id.toUpperCase()
+                      (r) => r.ticketId.toUpperCase() === id
                     );
                     if (found) {
                       setResendInfo(null);
                       setSelectedRecord(found);
                       setNotice(`Scanned ticket ${found.ticketId}!`);
-                    } else {
-                      setError(`Scanned "${id}" — not found in registrations.`);
+                      return;
                     }
+                    // Fall back to live server lookup in case student registered after /admin opened
+                    try {
+                      const res = await fetch(
+                        `/api/ticket/${encodeURIComponent(id)}`,
+                        { cache: "no-store" }
+                      );
+                      if (res.ok) {
+                        await fetchList(pin);
+                        const freshRes = await fetch("/api/tickets", {
+                          headers: { "x-admin-pin": pin },
+                          cache: "no-store",
+                        });
+                        if (freshRes.ok) {
+                          const freshData = await freshRes.json();
+                          const liveFound = (freshData.registrations as RegistrationRecord[]).find(
+                            (r) => r.ticketId.toUpperCase() === id
+                          );
+                          if (liveFound) {
+                            setResendInfo(null);
+                            setSelectedRecord(liveFound);
+                            setNotice(`Scanned ticket ${liveFound.ticketId}!`);
+                            return;
+                          }
+                        }
+                      }
+                    } catch {
+                      // ignore and fall through to not-found message
+                    }
+                    setError(`Scanned "${id}" — not found in registrations.`);
                   }}
                 />
 

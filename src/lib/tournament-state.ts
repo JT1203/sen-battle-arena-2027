@@ -44,6 +44,8 @@ export interface TournamentState {
     lastUpdatedIso: string | null;
     entries: Record<GameId, LeaderboardEntryInput[]>;
   };
+  freefireLeaderboardMode?: "matches" | "studio";
+  freefirePublishedMatchCount?: number | null;
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -229,11 +231,11 @@ export async function syncFreeFirePointsFromRegistrations(): Promise<TournamentS
   const current = await readTournamentState();
   const scoring = current.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
   const registeredTeams = await getRegisteredFreeFireTeams();
-  const rebuilt = buildEntriesFromMatches(
-    current.freefireMatches ?? [],
-    scoring,
-    registeredTeams
-  );
+  const currentEntries = current.leaderboard.entries.freefire ?? [];
+  const rebuilt =
+    (current.freefireMatches?.length ?? 0) === 0 && currentEntries.length > 0
+      ? mergeRegisteredIntoEntries(currentEntries, registeredTeams)
+      : buildEntriesFromMatches(current.freefireMatches ?? [], scoring, registeredTeams);
   const next: TournamentState = {
     ...current,
     leaderboard: {
@@ -245,4 +247,28 @@ export async function syncFreeFirePointsFromRegistrations(): Promise<TournamentS
     },
   };
   return writeTournamentState(next);
+}
+
+export function mergeRegisteredIntoEntries(
+  existing: LeaderboardEntryInput[],
+  registeredTeams: { squadName: string; tag?: string }[]
+): LeaderboardEntryInput[] {
+  const seen = new Set(existing.map((e) => e.squadName.trim().toLowerCase()));
+  const out = [...existing];
+  for (const reg of registeredTeams) {
+    const key = reg.squadName.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      id: `ff-reg-${key.replace(/[^a-z0-9]+/g, "-")}`,
+      squadName: reg.squadName.trim(),
+      tag: reg.tag,
+      matchesPlayed: 0,
+      placements: [],
+      eliminations: 0,
+      penalties: 0,
+      highestSingleMatchElims: 0,
+    });
+  }
+  return out;
 }

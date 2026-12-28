@@ -26,6 +26,7 @@ import {
   type TournamentState,
   type AnnouncementLevel,
 } from "@/lib/tournament-state";
+import { refreshTournamentState } from "@/lib/useTournamentState";
 
 interface AdminTournamentControlsProps {
   mode: "leaderboard" | "controls";
@@ -226,6 +227,7 @@ export function AdminTournamentControls({
         return null;
       }
       onNotice(successMsg);
+      void refreshTournamentState();
       return (json.state ?? null) as TournamentState | null;
     } catch {
       onError("Network error while saving.");

@@ -15,6 +15,7 @@ export interface PublicTournamentState {
   bgmiEntryMode?: "individual" | "squad";
   freefireScoring?: ScoringRules;
   freefireMatches?: FreeFireMatchRecord[];
+  freefirePublishedMatchCount?: number | null;
   leaderboard?: {
     lastUpdatedIso?: string | null;
     entries?: Record<GameId, LeaderboardEntryInput[]>;
@@ -48,13 +49,17 @@ async function fetchTournamentState(): Promise<PublicTournamentState | null> {
   return inFlight;
 }
 
+export async function refreshTournamentState(): Promise<PublicTournamentState | null> {
+  return fetchTournamentState();
+}
+
 function ensurePolling() {
   if (pollTimer !== null || typeof window === "undefined") return;
   pollTimer = window.setInterval(() => {
     if (document.visibilityState === "visible") {
       void fetchTournamentState();
     }
-  }, 60_000);
+  }, 15_000);
 }
 
 function stopPollingIfUnused() {
