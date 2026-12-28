@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { type GameId, type LeaderboardEntryInput } from "@/config/event";
+import { type GameId, type LeaderboardEntryInput, type ScoringRules } from "@/config/event";
 
 export interface AnnouncementData {
   enabled: boolean;
@@ -12,6 +12,7 @@ export interface AnnouncementData {
 export interface PublicTournamentState {
   announcement?: AnnouncementData;
   bgmiEntryMode?: "individual" | "squad";
+  freefireScoring?: ScoringRules;
   leaderboard?: {
     lastUpdatedIso?: string | null;
     entries?: Record<GameId, LeaderboardEntryInput[]>;

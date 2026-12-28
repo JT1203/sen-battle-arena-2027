@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { EVENT_CONFIG, type GameId, type LeaderboardEntryInput } from "@/config/event";
+import { EVENT_CONFIG, type GameId, type LeaderboardEntryInput, type ScoringRules } from "@/config/event";
 
 export type AnnouncementLevel = "info" | "live" | "urgent";
 
@@ -25,6 +25,7 @@ export interface TournamentState {
   announcement: AnnouncementState;
   bgmiEntryMode: "individual" | "squad";
   rooms: Record<GameId, RoomCredentialState>;
+  freefireScoring?: ScoringRules;
   leaderboard: {
     lastUpdatedIso: string | null;
     entries: Record<GameId, LeaderboardEntryInput[]>;
@@ -63,6 +64,14 @@ export function getDefaultTournamentState(): TournamentState {
         updatedAt: null,
       },
     },
+    freefireScoring: EVENT_CONFIG.games.freefire.scoring
+      ? {
+          eliminationPoint: EVENT_CONFIG.games.freefire.scoring.eliminationPoint,
+          placementPoints: { ...EVENT_CONFIG.games.freefire.scoring.placementPoints },
+          tieBreakers: [...EVENT_CONFIG.games.freefire.scoring.tieBreakers],
+          note: EVENT_CONFIG.games.freefire.scoring.note,
+        }
+      : undefined,
     leaderboard: {
       lastUpdatedIso: EVENT_CONFIG.leaderboard.lastUpdatedIso,
       entries: {
@@ -94,6 +103,18 @@ export function readTournamentState(): TournamentState {
         bgmi: { ...defaults.rooms.bgmi, ...(raw.rooms?.bgmi || {}) },
         freefire: { ...defaults.rooms.freefire, ...(raw.rooms?.freefire || {}) },
       },
+      freefireScoring: raw.freefireScoring?.placementPoints
+        ? {
+            eliminationPoint: Number(raw.freefireScoring.eliminationPoint) || 0,
+            placementPoints: raw.freefireScoring.placementPoints,
+            tieBreakers: Array.isArray(raw.freefireScoring.tieBreakers)
+              ? raw.freefireScoring.tieBreakers
+              : defaults.freefireScoring?.tieBreakers ?? [],
+            note: typeof raw.freefireScoring.note === "string"
+              ? raw.freefireScoring.note
+              : defaults.freefireScoring?.note ?? "",
+          }
+        : defaults.freefireScoring,
       leaderboard: {
         lastUpdatedIso: raw.leaderboard?.lastUpdatedIso ?? defaults.leaderboard.lastUpdatedIso,
         entries: {

@@ -9,8 +9,10 @@ import {
   KeyRound,
   Trophy,
   Flame,
+  RotateCcw,
+  SlidersHorizontal,
 } from "lucide-react";
-import { type GameId, type LeaderboardEntryInput } from "@/config/event";
+import { EVENT_CONFIG, type GameId, type LeaderboardEntryInput, type ScoringRules } from "@/config/event";
 import { type TournamentState, type AnnouncementLevel } from "@/lib/tournament-state";
 
 interface AdminTournamentControlsProps {
@@ -95,6 +97,13 @@ export function AdminTournamentControls({
   // Leaderboard editor state (Free Fire only — BGMI uses 4v4 TDM format)
   const [lbRows, setLbRows] = useState<EditableRow[]>([]);
 
+  // Customizable Free Fire scoring rules state
+  const defaultFfScoring = EVENT_CONFIG.games.freefire.scoring!;
+  const [ffElimPt, setFfElimPt] = useState<number>(defaultFfScoring.eliminationPoint);
+  const [ffPlacements, setFfPlacements] = useState<Record<number, number>>({
+    ...defaultFfScoring.placementPoints,
+  });
+
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -132,6 +141,10 @@ export function AdminTournamentControls({
             published: s.rooms.freefire.published,
           });
           setLbRows(toEditable(s.leaderboard.entries.freefire));
+          if (s.freefireScoring) {
+            setFfElimPt(s.freefireScoring.eliminationPoint);
+            setFfPlacements({ ...s.freefireScoring.placementPoints });
+          }
         }
       } catch {
         if (active) onError("Network error while loading tournament state.");
@@ -212,7 +225,99 @@ export function AdminTournamentControls({
     };
 
     return (
-      <div className="border border-white/12 bg-carbon-900 p-6 space-y-5 cut-tr">
+      <div className="space-y-6">
+        {/* Customizable Free Fire Scoring System */}
+        <div className="border border-white/12 bg-carbon-900 p-6 space-y-4 cut-tr">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+            <div>
+              <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
+                <SlidersHorizontal className="h-4 w-4" />
+                Customize Free Fire Scoring Values
+              </div>
+              <p className="mt-1 text-xs text-ink-secondary">
+                Change points per elimination and placement points (#1–#12). Changes immediately update the live leaderboard, rulebook matrix, and Studio sync.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFfElimPt(defaultFfScoring.eliminationPoint);
+                setFfPlacements({ ...defaultFfScoring.placementPoints });
+              }}
+              className="inline-flex items-center gap-1.5 border border-white/15 bg-carbon-950 px-3 py-1.5 font-mono text-[10.5px] uppercase text-ink-secondary hover:border-arena-orange hover:text-ink-primary cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset Defaults
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
+            <div className="border border-arena-orange/40 bg-arena-orange/10 p-2.5">
+              <label className="block font-mono text-[9.5px] uppercase text-arena-orange mb-1">
+                Per Elim
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={20}
+                step={0.5}
+                value={ffElimPt}
+                onChange={(e) => setFfElimPt(Math.max(0, Number(e.target.value) || 0))}
+                className={`${inputCls} font-mono tabular text-center`}
+              />
+            </div>
+
+            {Array.from({ length: 12 }, (_, idx) => idx + 1).map((rank) => (
+              <div key={rank} className="border border-white/10 bg-carbon-950/60 p-2.5">
+                <label className="block font-mono text-[9.5px] uppercase text-ink-muted mb-1">
+                  Rank #{rank}
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={ffPlacements[rank] ?? 0}
+                  onChange={(e) => {
+                    const val = Math.max(0, Math.floor(Number(e.target.value) || 0));
+                    setFfPlacements((prev) => ({ ...prev, [rank]: val }));
+                  }}
+                  className={`${inputCls} font-mono tabular text-center`}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-end border-t border-white/10 pt-3">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                const cleaned: Record<number, number> = {};
+                Object.entries(ffPlacements).forEach(([k, v]) => {
+                  const pts = Math.max(0, Number(v) || 0);
+                  if (pts > 0 || Number(k) <= 10) cleaned[Number(k)] = pts;
+                });
+                const payload: ScoringRules = {
+                  eliminationPoint: ffElimPt,
+                  placementPoints: cleaned,
+                  tieBreakers: defaultFfScoring.tieBreakers,
+                  note: "Official tournament point structure configured by organisers.",
+                };
+                void savePayload(
+                  { freefireScoring: payload },
+                  "Free Fire scoring values saved! Live scoreboard and rulebook matrix updated."
+                );
+              }}
+              className="inline-flex items-center gap-2 bg-arena-orange px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-arena-orange-hot disabled:opacity-60 cut-btn-sm cursor-pointer"
+            >
+              <Save className="h-4 w-4" />
+              {saving ? "Saving..." : "Save Scoring Values"}
+            </button>
+          </div>
+        </div>
+
+        <div className="border border-white/12 bg-carbon-900 p-6 space-y-5 cut-tr">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
           <div>
             <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
@@ -353,6 +458,7 @@ export function AdminTournamentControls({
             {saving ? "Publishing..." : "Publish Live Standings"}
           </button>
         </div>
+      </div>
       </div>
     );
   }

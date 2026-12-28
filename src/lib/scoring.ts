@@ -32,9 +32,10 @@ export function getPlacementPoints(
 
 export function computeLeaderboard(
   gameId: GameId,
-  entries: LeaderboardEntryInput[] = EVENT_CONFIG.leaderboard.entries[gameId]
+  entries: LeaderboardEntryInput[] = EVENT_CONFIG.leaderboard.entries[gameId],
+  scoringOverride?: ScoringRules
 ): ComputedLeaderboardRow[] {
-  const scoring = EVENT_CONFIG.games[gameId].scoring;
+  const scoring = scoringOverride ?? EVENT_CONFIG.games[gameId].scoring;
   if (!scoring) {
     return [];
   }

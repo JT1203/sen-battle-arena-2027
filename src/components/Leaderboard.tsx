@@ -23,8 +23,8 @@ export function Leaderboard(_props: LeaderboardProps) {
 
   const scoredGameId: GameId = "freefire";
   const game = EVENT_CONFIG.games[scoredGameId];
-  const scoring = game.scoring!;
-  const rows = computeLeaderboard(scoredGameId, liveEntries[scoredGameId]);
+  const scoring = state?.freefireScoring ?? game.scoring!;
+  const rows = computeLeaderboard(scoredGameId, liveEntries[scoredGameId], scoring);
   const topThree = rows.slice(0, 3);
   const hasResults = rows.length > 0;
   const placementScale = formatPlacementScale(scoring);

@@ -724,7 +724,7 @@ export function GraphicsStudio() {
 
   const syncFromLiveStandings = () => {
     const entries = liveState?.leaderboard?.entries?.freefire ?? EVENT_CONFIG.leaderboard.entries.freefire;
-    const computed = computeLeaderboard("freefire", entries);
+    const computed = computeLeaderboard("freefire", entries, liveState?.freefireScoring);
     if (computed.length === 0) return;
     setTableRows(
       computed.map((row) => ({

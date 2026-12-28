@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { EVENT_CONFIG, type GameId } from "@/config/event";
 import { formatPlacementScale } from "@/lib/scoring";
+import { useTournamentState } from "@/lib/useTournamentState";
 import { SectionHeader } from "@/components/SectionHeader";
 
 interface RulebooksProps {
@@ -33,8 +34,13 @@ const RULE_ICONS: Record<string, React.ElementType> = {
 };
 
 export function Rulebooks({ activeGame, onGameChange }: RulebooksProps) {
+  const liveState = useTournamentState();
   const game = EVENT_CONFIG.games[activeGame];
-  const placementScale = game.scoring ? formatPlacementScale(game.scoring) : [];
+  const activeScoring =
+    activeGame === "freefire"
+      ? liveState?.freefireScoring ?? game.scoring
+      : game.scoring;
+  const placementScale = activeScoring ? formatPlacementScale(activeScoring) : [];
   const [openSectionId, setOpenSectionId] = useState<string>("eligibility");
 
   const tabs: { id: GameId; label: string; icon: React.ElementType }[] = [
@@ -198,7 +204,7 @@ export function Rulebooks({ activeGame, onGameChange }: RulebooksProps) {
 
             {/* Right: Scoring Matrix (when applicable) or TDM Format Card & PDF Card */}
             <aside className="lg:col-span-5 space-y-5">
-              {game.scoring ? (
+              {activeScoring ? (
                 <div className="border border-white/12 bg-carbon-950 p-6 cut-tr">
                   <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
                     <div>
@@ -220,7 +226,7 @@ export function Rulebooks({ activeGame, onGameChange }: RulebooksProps) {
                         className="font-display text-2xl font-bold leading-none tabular mt-0.5"
                         style={{ color: game.accentHex }}
                       >
-                        +{game.scoring.eliminationPoint} PT
+                        +{activeScoring.eliminationPoint} PT
                       </div>
                     </div>
                   </div>
@@ -258,7 +264,7 @@ export function Rulebooks({ activeGame, onGameChange }: RulebooksProps) {
                       Tie-Breaker Priority
                     </div>
                     <ol className="space-y-2">
-                      {game.scoring.tieBreakers.map((tb, i) => (
+                      {activeScoring.tieBreakers.map((tb, i) => (
                         <li
                           key={i}
                           className="flex items-start gap-2.5 text-[13px] text-ink-secondary"
@@ -274,7 +280,7 @@ export function Rulebooks({ activeGame, onGameChange }: RulebooksProps) {
 
                   <div className="mt-5 flex items-start gap-2.5 border border-white/10 bg-carbon-900/70 p-3 text-xs leading-relaxed text-ink-muted">
                     <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-arena-orange" strokeWidth={1.75} />
-                    <span>{game.scoring.note}</span>
+                    <span>{activeScoring.note}</span>
                   </div>
                 </div>
               ) : (

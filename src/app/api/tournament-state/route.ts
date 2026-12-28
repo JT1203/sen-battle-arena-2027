@@ -6,7 +6,7 @@ import {
   type AnnouncementLevel,
   type TournamentState,
 } from "@/lib/tournament-state";
-import { type GameId, type LeaderboardEntryInput } from "@/config/event";
+import { EVENT_CONFIG, type GameId, type LeaderboardEntryInput, type ScoringRules } from "@/config/event";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,6 +41,32 @@ function sanitizeLeaderboardEntries(input: unknown): LeaderboardEntryInput[] {
       } as LeaderboardEntryInput;
     })
     .filter((x): x is LeaderboardEntryInput => x !== null);
+}
+
+function sanitizeScoringRules(input: unknown, fallback?: ScoringRules): ScoringRules | undefined {
+  if (!input || typeof input !== "object") return fallback;
+  const o = input as Record<string, unknown>;
+  const elimRaw = Number(o.eliminationPoint);
+  const eliminationPoint = Number.isFinite(elimRaw) && elimRaw >= 0 ? Math.min(20, Math.round(elimRaw * 10) / 10) : fallback?.eliminationPoint ?? 1;
+  const placementPoints: Record<number, number> = {};
+  if (o.placementPoints && typeof o.placementPoints === "object") {
+    Object.entries(o.placementPoints as Record<string, unknown>).forEach(([k, v]) => {
+      const rank = Math.floor(Number(k));
+      const pts = Number(v);
+      if (Number.isFinite(rank) && rank >= 1 && rank <= 20 && Number.isFinite(pts) && pts >= 0 && pts <= 100) {
+        placementPoints[rank] = Math.round(pts * 10) / 10;
+      }
+    });
+  }
+  const finalPlacements =
+    Object.keys(placementPoints).length > 0
+      ? placementPoints
+      : fallback?.placementPoints ?? {};
+  const tieBreakers = Array.isArray(o.tieBreakers)
+    ? o.tieBreakers.map((x) => String(x).trim()).filter(Boolean).slice(0, 8)
+    : fallback?.tieBreakers ?? [];
+  const note = typeof o.note === "string" ? o.note.trim().slice(0, 320) : fallback?.note ?? "";
+  return { eliminationPoint, placementPoints: finalPlacements, tieBreakers, note };
 }
 
 export async function GET(req: Request) {
@@ -90,6 +116,7 @@ export async function GET(req: Request) {
       announcement: state.announcement,
       bgmiEntryMode: state.bgmiEntryMode,
       rooms: publicRooms,
+      freefireScoring: state.freefireScoring,
       leaderboard: state.leaderboard,
     },
   });
@@ -144,6 +171,13 @@ export async function PUT(req: Request) {
         };
       }
     });
+  }
+
+  if (body.freefireScoring && typeof body.freefireScoring === "object") {
+    next.freefireScoring = sanitizeScoringRules(
+      body.freefireScoring,
+      current.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring
+    );
   }
 
   if (body.leaderboard && typeof body.leaderboard === "object") {
