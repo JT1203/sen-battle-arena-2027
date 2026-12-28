@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
+import { Calendar, MapPin } from "lucide-react";
 import { EVENT_CONFIG } from "@/config/event";
 import { SenLogo } from "@/components/SenLogo";
 
@@ -15,14 +15,14 @@ const FOOTER_LINKS = [
 ];
 
 export function Footer() {
-  const { event, brand, venue, socials } = EVENT_CONFIG;
+  const { event, brand, venue } = EVENT_CONFIG;
 
   return (
     <footer className="bg-carbon-950 pb-24 lg:pb-10 pt-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 border-b border-white/10 pb-12">
           {/* Brand Column */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="md:col-span-7 space-y-4">
             <a href="#home" aria-label="SEN Battle Arena 2027 Home">
               <SenLogo />
             </a>
@@ -44,7 +44,7 @@ export function Footer() {
           </div>
 
           {/* Navigation Links */}
-          <div className="md:col-span-4">
+          <div className="md:col-span-5">
             <h3 className="font-mono text-[10.5px] tracking-[0.18em] uppercase text-ink-muted mb-4">
               Tournament Navigation
             </h3>
@@ -60,53 +60,6 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
-
-          {/* Approved Socials & Reference */}
-          <div className="md:col-span-3">
-            <h3 className="font-mono text-[10.5px] tracking-[0.18em] uppercase text-ink-muted mb-4">
-              Official Links
-            </h3>
-            {socials.length > 0 ? (
-              <ul className="space-y-2.5">
-                {socials.map((social) => (
-                  <li key={social.href}>
-                    <a
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-arena-orange"
-                    >
-                      <span>{social.label}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs leading-relaxed text-ink-muted">
-                Approved social handles will be listed here once published by the organising committee.
-              </p>
-            )}
-
-            <div className="mt-5 pt-4 border-t border-white/[0.08] space-y-2">
-              <a
-                href="/registrations"
-                className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-arena-orange hover:underline"
-              >
-                All Registrations Console
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </a>
-              <a
-                href={brand.referenceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-secondary hover:text-arena-orange transition-colors"
-              >
-                Reference Event Page
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </a>
-            </div>
           </div>
         </div>
 
