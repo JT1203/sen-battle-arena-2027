@@ -17,8 +17,8 @@ import { useTournamentState } from "@/lib/useTournamentState";
 import { SectionHeader } from "@/components/SectionHeader";
 
 type StudioTab = "certificate" | "point-table" | "tdm-poster";
-type CertTheme = "obsidian" | "crimson" | "formal";
-type TableTheme = "carbon" | "crimson";
+type CertTheme = "obsidian" | "crimson" | "gold" | "teal" | "burgundy" | "formal";
+type TableTheme = "blue" | "white" | "carbon" | "crimson" | "royal" | "amber";
 
 interface TableRowDraft {
   id: string;
@@ -151,10 +151,11 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
   const [certSigRight, setCertSigRight] = useState<string>("Principal");
 
   // Point table state (Free Fire only — BGMI is 4v4 TDM)
-  const [tableTheme, setTableTheme] = useState<TableTheme>("carbon");
-  const [tableHeading, setTableHeading] = useState<string>("OVERALL STANDINGS");
-  const [tableStage, setTableStage] = useState<string>("FINALS · MATCH 02");
+  const [tableTheme, setTableTheme] = useState<TableTheme>("blue");
+  const [tableHeading, setTableHeading] = useState<string>("OVER ALL STANDINGS");
+  const [tableStage, setTableStage] = useState<string>("FINALS · 2 MATCHES");
   const [tableRows, setTableRows] = useState<TableRowDraft[]>(DEFAULT_TABLE_ROWS);
+  const [tableMatchCount, setTableMatchCount] = useState<number>(2);
 
   // BGMI TDM Poster state
   const [tdmMode, setTdmMode] = useState<"winner" | "versus">("winner");
@@ -182,12 +183,21 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     canvas.height = H;
 
     const isFormal = certTheme === "formal";
-    const accent = certTheme === "crimson" ? "#E03124" : "#FF5A1F";
-    const gold = isFormal ? "#B38222" : "#F5B041";
-    const bg1 = isFormal ? "#FFFDF7" : "#0A0B0F";
-    const bg2 = isFormal ? "#F4EEE1" : certTheme === "crimson" ? "#1A0A0A" : "#141720";
-    const ink = isFormal ? "#14161C" : "#F4F5F7";
-    const subInk = isFormal ? "#4A5060" : "#A9B0BC";
+    const themeMap: Record<CertTheme, { bg1: string; bg2: string; accent: string; gold: string; ink: string; sub: string }> = {
+      obsidian: { bg1: "#0A0B0F", bg2: "#141720", accent: "#FF5A1F", gold: "#F5B041", ink: "#F4F5F7", sub: "#A9B0BC" },
+      crimson: { bg1: "#140708", bg2: "#260A0B", accent: "#E03124", gold: "#F5B041", ink: "#F4F5F7", sub: "#D0B4B4" },
+      gold: { bg1: "#141006", bg2: "#291E08", accent: "#D4A024", gold: "#F7D372", ink: "#FFF9EA", sub: "#CFC2A1" },
+      teal: { bg1: "#061417", bg2: "#0B2B30", accent: "#17B8A6", gold: "#F0C969", ink: "#F0FAFA", sub: "#A2C4C4" },
+      burgundy: { bg1: "#19060E", bg2: "#330B1D", accent: "#C92C6D", gold: "#F2C66D", ink: "#FFF5F9", sub: "#CFAFC0" },
+      formal: { bg1: "#FFFDF7", bg2: "#F4EEE1", accent: "#C93322", gold: "#B38222", ink: "#14161C", sub: "#4A5060" },
+    };
+    const palette = themeMap[certTheme];
+    const accent = palette.accent;
+    const gold = palette.gold;
+    const bg1 = palette.bg1;
+    const bg2 = palette.bg2;
+    const ink = palette.ink;
+    const subInk = palette.sub;
 
     // Background gradient
     const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -265,10 +275,11 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     const sansFont = getFontStack("--font-space-grotesk", "system-ui, sans-serif");
     const monoFont = getFontStack("--font-jetbrains-mono", "ui-monospace, monospace");
 
-    // Certificate main title
+    // Certificate main title (matches Vinci-Suite: MVP -> Certificate of Excellence)
+    const isMvp = certAward.toUpperCase().includes("MVP");
     ctx.fillStyle = ink;
     ctx.font = `700 84px ${displayFont}`;
-    ctx.fillText("CERTIFICATE OF ACHIEVEMENT", W / 2, 488);
+    ctx.fillText(isMvp ? "CERTIFICATE OF EXCELLENCE" : "CERTIFICATE OF ACHIEVEMENT", W / 2, 488);
 
     // Award ribbon pill
     const ribbonText = (certAward || "CHAMPION").toUpperCase();
@@ -409,10 +420,20 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     canvas.width = W;
     canvas.height = H;
 
-    const accent = tableTheme === "crimson" ? "#E03124" : "#FF5A1F";
+    const isLight = tableTheme === "white";
+    const palettes: Record<TableTheme, { bg1: string; bg2: string; accent: string; headBg: string; text: string; sub: string; rowA: string; rowB: string }> = {
+      blue: { bg1: "#071022", bg2: "#0D1F45", accent: "#2F80ED", headBg: "#122652", text: "#F4F7FF", sub: "#9BB0D4", rowA: "rgba(47,128,237,0.14)", rowB: "rgba(255,255,255,0.035)" },
+      white: { bg1: "#F4F6FA", bg2: "#E7ECF4", accent: "#E03124", headBg: "#121722", text: "#11151E", sub: "#525D73", rowA: "#FFFFFF", rowB: "#EDF1F7" },
+      carbon: { bg1: "#090A0D", bg2: "#151822", accent: "#FF5A1F", headBg: "#161922", text: "#F4F5F7", sub: "#A9B0BC", rowA: "rgba(255,255,255,0.065)", rowB: "rgba(255,255,255,0.025)" },
+      crimson: { bg1: "#140708", bg2: "#280B0C", accent: "#E03124", headBg: "#2E0F11", text: "#FFF5F5", sub: "#D1B0B0", rowA: "rgba(224,49,36,0.16)", rowB: "rgba(255,255,255,0.03)" },
+      royal: { bg1: "#110924", bg2: "#241047", accent: "#A855F7", headBg: "#2A1552", text: "#FAF5FF", sub: "#C4B5FD", rowA: "rgba(168,85,247,0.16)", rowB: "rgba(255,255,255,0.035)" },
+      amber: { bg1: "#161106", bg2: "#2C1F08", accent: "#F5B041", headBg: "#33250B", text: "#FFFBEB", sub: "#D6C596", rowA: "rgba(245,176,65,0.16)", rowB: "rgba(255,255,255,0.035)" },
+    };
+    const tp = palettes[tableTheme];
+    const accent = tp.accent;
     const grad = ctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, "#090A0D");
-    grad.addColorStop(1, tableTheme === "crimson" ? "#1E0B0A" : "#151822");
+    grad.addColorStop(0, tp.bg1);
+    grad.addColorStop(1, tp.bg2);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
@@ -420,9 +441,9 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     ctx.fillStyle = accent;
     ctx.fillRect(0, 0, W, 10);
 
-    // Faint diagonal grid lines
+    // Faint grid lines
     ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,0.035)";
+    ctx.strokeStyle = isLight ? "rgba(17,21,30,0.045)" : "rgba(255,255,255,0.035)";
     ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 64) {
       ctx.beginPath();
@@ -433,39 +454,49 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     ctx.restore();
 
     // Header Logo + Title
-    drawLogoBadge(ctx, logoImg, 134, 124, 124, "#F5B041");
+    drawLogoBadge(ctx, logoImg, 134, 124, 124, isLight ? accent : "#F5B041");
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#F5B041";
+    ctx.fillStyle = isLight ? accent : "#F5B041";
     ctx.font = "700 20px ui-monospace, SFMono-Regular, monospace";
     ctx.fillText("SEN BATTLE ARENA 2027  •  SARVODAYA COLLEGE, RAJKOT", 224, 96);
 
     const displayFont = getFontStack("--font-barlow-condensed", "Impact, sans-serif");
-    ctx.fillStyle = "#F4F5F7";
+    ctx.fillStyle = tp.text;
     ctx.font = `700 66px ${displayFont}`;
     ctx.fillText(tableHeading.toUpperCase(), 224, 162);
 
-    ctx.textAlign = "right";
-    drawRoundedRect(ctx, W - 400, 74, 326, 48, 6);
+    const filledRows = tableRows.filter((r) => r.squadName.trim().length > 0);
+    const derivedMatches =
+      tableMatchCount > 0
+        ? tableMatchCount
+        : filledRows.reduce((mx, r) => Math.max(mx, r.matches), 0);
+
+    // Right pills: X MATCHES · Y TEAMS (Vinci-Suite style)
+    drawRoundedRect(ctx, W - 456, 72, 382, 48, 6);
     ctx.fillStyle = accent;
     ctx.fill();
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "700 21px ui-monospace, SFMono-Regular, monospace";
+    ctx.font = "700 20px ui-monospace, SFMono-Regular, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`FREE FIRE  •  ${tableStage.toUpperCase()}`, W - 237, 98);
+    ctx.fillText(
+      `FREE FIRE  •  ${derivedMatches} ${derivedMatches === 1 ? "MATCH" : "MATCHES"}  •  ${filledRows.length} TEAMS`,
+      W - 265,
+      96
+    );
     ctx.textBaseline = "alphabetic";
 
     ctx.textAlign = "right";
-    ctx.fillStyle = "#A9B0BC";
-    ctx.font = "600 18px ui-monospace, SFMono-Regular, monospace";
-    ctx.fillText("CHAR. SKILLS ON  •  GUN ATTR. OFF", W - 74, 160);
+    ctx.fillStyle = tp.sub;
+    ctx.font = "600 17px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText(`${tableStage.toUpperCase()}  •  SKILLS ON  •  GUN ATTR. OFF`, W - 74, 158);
 
-    // Table header bar
+    // Table header bar (exact Vinci-Suite order: R | TEAM NAME | M | PP | KP | B | TP)
     const tx = 74;
     const tw = W - 148;
     const ty = 216;
-    ctx.fillStyle = "#161922";
+    ctx.fillStyle = tp.headBg;
     ctx.fillRect(tx, ty, tw, 58);
     ctx.strokeStyle = accent;
     ctx.lineWidth = 3;
@@ -475,24 +506,23 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
     ctx.stroke();
 
     const cols = [
-      { label: "RANK", x: tx + 52, align: "center" as const },
-      { label: "SQUAD NAME", x: tx + 130, align: "left" as const },
+      { label: "R", x: tx + 52, align: "center" as const },
+      { label: "TEAM NAME", x: tx + 130, align: "left" as const },
       { label: "M", x: tx + 810, align: "center" as const },
-      { label: "WWCD", x: tx + 930, align: "center" as const },
-      { label: "PLACE PTS", x: tx + 1085, align: "center" as const },
-      { label: "ELIMS", x: tx + 1235, align: "center" as const },
-      { label: "TOTAL", x: tx + 1378, align: "center" as const },
+      { label: "PP", x: tx + 945, align: "center" as const },
+      { label: "KP", x: tx + 1085, align: "center" as const },
+      { label: "B", x: tx + 1225, align: "center" as const },
+      { label: "TP", x: tx + 1378, align: "center" as const },
     ];
-    ctx.fillStyle = "#9AA3B5";
-    ctx.font = "700 19px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillStyle = isLight ? "#E2E8F0" : "#9AA3B5";
+    ctx.font = "700 20px ui-monospace, SFMono-Regular, monospace";
     cols.forEach((c) => {
       ctx.textAlign = c.align;
-      ctx.fillText(c.label === "WWCD" ? "BOOYAH" : c.label, c.x, ty + 36);
+      ctx.fillText(c.label, c.x, ty + 36);
     });
 
-    // Sort rows by computed total DESC
-    const sorted = [...tableRows]
-      .filter((r) => r.squadName.trim().length > 0)
+    // Sort rows by computed total DESC (Vinci-Suite tie-breakers: TP -> B -> KP -> PP)
+    const sorted = [...filledRows]
       .map((r) => ({ ...r, total: r.placePts + r.kills - r.penalties }))
       .sort((a, b) => {
         if (b.total !== a.total) return b.total - a.total;
@@ -500,18 +530,18 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
         if (b.kills !== a.kills) return b.kills - a.kills;
         return b.placePts - a.placePts;
       })
-      .slice(0, 10);
+      .slice(0, 12);
 
-    const rowH = Math.min(72, Math.max(58, Math.floor(720 / Math.max(sorted.length, 1))));
+    const rowH = Math.min(72, Math.max(54, Math.floor(724 / Math.max(sorted.length, 1))));
     let ry = ty + 72;
 
     sorted.forEach((row, idx) => {
       const rank = idx + 1;
       const isTop = rank <= 3;
       const rankColor =
-        rank === 1 ? "#F5B041" : rank === 2 ? "#CBD2DC" : rank === 3 ? "#CD7F45" : "#8B93A5";
+        rank === 1 ? "#D9920B" : rank === 2 ? (isLight ? "#64748B" : "#CBD2DC") : rank === 3 ? "#C26D32" : tp.sub;
 
-      ctx.fillStyle = isTop ? "rgba(255,255,255,0.065)" : idx % 2 === 0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.22)";
+      ctx.fillStyle = isTop ? tp.rowA : idx % 2 === 0 ? tp.rowB : isLight ? "#F8FAFC" : "rgba(0,0,0,0.22)";
       ctx.fillRect(tx, ry, tw, rowH - 8);
       if (isTop) {
         ctx.fillStyle = rankColor;
@@ -523,30 +553,30 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
 
       ctx.textAlign = "center";
       ctx.fillStyle = rankColor;
-      ctx.font = "800 30px 'Barlow Condensed', Impact, sans-serif";
-      ctx.fillText(`#${String(rank).padStart(2, "0")}`, cols[0].x, cy);
+      ctx.font = `700 30px ${displayFont}`;
+      ctx.fillText(String(rank).padStart(2, "0"), cols[0].x, cy);
 
       ctx.textAlign = "left";
-      ctx.fillStyle = "#F4F5F7";
-      ctx.font = "700 26px 'Space Grotesk', system-ui, sans-serif";
+      ctx.fillStyle = tp.text;
+      ctx.font = "700 25px 'Space Grotesk', system-ui, sans-serif";
       ctx.fillText(row.squadName.toUpperCase().slice(0, 26), cols[1].x, cy);
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#B0B7C4";
-      ctx.font = "600 23px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillStyle = tp.sub;
+      ctx.font = "700 23px ui-monospace, SFMono-Regular, monospace";
       ctx.fillText(String(row.matches), cols[2].x, cy);
-      ctx.fillStyle = isTop ? rankColor : "#E4E7EC";
-      ctx.fillText(String(row.wins), cols[3].x, cy);
-      ctx.fillStyle = "#E4E7EC";
-      ctx.fillText(String(row.placePts), cols[4].x, cy);
-      ctx.fillText(String(row.kills), cols[5].x, cy);
+      ctx.fillStyle = tp.text;
+      ctx.fillText(String(row.placePts), cols[3].x, cy);
+      ctx.fillText(String(row.kills), cols[4].x, cy);
+      ctx.fillStyle = row.wins > 0 ? (isLight ? "#B45309" : "#F5B041") : tp.sub;
+      ctx.fillText(row.wins > 0 ? String(row.wins) : "—", cols[5].x, cy);
 
       // Total highlight badge
       drawRoundedRect(ctx, cols[6].x - 52, cy - 22, 104, 44, 6);
       ctx.fillStyle = rank === 1 ? "#F5B041" : accent;
       ctx.fill();
       ctx.fillStyle = rank === 1 ? "#0A0B0F" : "#FFFFFF";
-      ctx.font = "800 28px ui-monospace, SFMono-Regular, monospace";
+      ctx.font = "800 27px ui-monospace, SFMono-Regular, monospace";
       ctx.fillText(String(row.total), cols[6].x, cy + 1);
 
       ry += rowH;
@@ -554,14 +584,14 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
 
     // Footer bar
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#6E7685";
+    ctx.fillStyle = tp.sub;
     ctx.font = "600 17px ui-monospace, SFMono-Regular, monospace";
     ctx.textAlign = "left";
-    ctx.fillText("02 JAN 2027  •  09:00 AM – 12:00 PM IST  •  SARVODAYA COLLEGE, RAJKOT", tx, H - 36);
+    ctx.fillText("02 JAN 2027  •  09:00 AM – 12:00 PM IST  •  M = MATCHES  •  B = BOOYAH  •  PP = PLACE  •  KP = KILLS", tx, H - 36);
     ctx.textAlign = "right";
     ctx.fillStyle = accent;
     ctx.fillText("sen-battle-arena-2027.wasmer.app", W - 74, H - 36);
-  }, [tableTheme, tableHeading, tableStage, tableRows, logoImg]);
+  }, [tableTheme, tableHeading, tableStage, tableRows, tableMatchCount, logoImg]);
 
   // --- Draw BGMI TDM Poster (1440x1440 Instagram Square) ---
   const renderTdmPoster = useCallback(() => {
@@ -725,6 +755,15 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
   const syncFromLiveStandings = () => {
     const entries = liveState?.leaderboard?.entries?.freefire ?? EVENT_CONFIG.leaderboard.entries.freefire;
     const computed = computeLeaderboard("freefire", entries, liveState?.freefireScoring);
+    const liveMatchCount =
+      liveState?.freefireMatches?.length ??
+      computed.reduce((mx, r) => Math.max(mx, r.matchesPlayed), 0);
+    setTableMatchCount(liveMatchCount);
+    setTableStage(
+      liveMatchCount > 0
+        ? `LIVE STANDINGS · ${liveMatchCount} ${liveMatchCount === 1 ? "MATCH" : "MATCHES"}`
+        : "OVERALL STANDINGS"
+    );
     if (computed.length === 0) return;
     setTableRows(
       computed.map((row) => ({
@@ -733,8 +772,8 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
         matches: row.matchesPlayed,
         wins: row.wins,
         placePts: row.placementPoints,
-        kills: row.eliminations,
-        penalties: row.penalties,
+        kills: row.eliminationPoints,
+        penalties: 0,
       }))
     );
   };
@@ -857,8 +896,11 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
                     {(
                       [
                         { id: "obsidian", label: "Obsidian Gold" },
-                        { id: "crimson", label: "Crimson" },
-                        { id: "formal", label: "Print Ivory" },
+                        { id: "crimson", label: "Crimson Edge" },
+                        { id: "gold", label: "Golden Legacy" },
+                        { id: "teal", label: "Elegant Teal" },
+                        { id: "burgundy", label: "Burgundy" },
+                        { id: "formal", label: "Ivory Crest" },
                       ] as const
                     ).map((th) => (
                       <button
@@ -1010,10 +1052,10 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label htmlFor="pt-heading" className={labelCls}>
-                      Poster Heading
+                      Heading
                     </label>
                     <input
                       id="pt-heading"
@@ -1035,21 +1077,43 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
                       className={inputCls}
                     />
                   </div>
+                  <div>
+                    <label htmlFor="pt-matches" className={labelCls}>
+                      Total Matches
+                    </label>
+                    <input
+                      id="pt-matches"
+                      type="number"
+                      min={0}
+                      value={tableMatchCount}
+                      onChange={(e) => setTableMatchCount(Math.max(0, Number(e.target.value) || 0))}
+                      className={`${inputCls} font-mono text-center`}
+                    />
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  {(["carbon", "crimson"] as const).map((th) => (
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: "blue", label: "Blue Studio" },
+                      { id: "white", label: "White Studio" },
+                      { id: "carbon", label: "Carbon" },
+                      { id: "crimson", label: "Crimson" },
+                      { id: "royal", label: "Royal Purple" },
+                      { id: "amber", label: "Amber Gold" },
+                    ] as const
+                  ).map((th) => (
                     <button
-                      key={th}
+                      key={th.id}
                       type="button"
-                      onClick={() => setTableTheme(th)}
+                      onClick={() => setTableTheme(th.id)}
                       className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${
-                        tableTheme === th
+                        tableTheme === th.id
                           ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
                           : "border-white/12 bg-carbon-900 text-ink-secondary"
                       }`}
                     >
-                      {th === "carbon" ? "Arena Carbon" : "Crimson Blaze"}
+                      {th.label}
                     </button>
                   ))}
                 </div>
@@ -1062,31 +1126,31 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
                     >
                       <input
                         type="text"
-                        aria-label="Squad name"
+                        aria-label="Team name"
                         value={row.squadName}
                         onChange={(e) =>
                           setTableRows((prev) =>
                             prev.map((r) => (r.id === row.id ? { ...r, squadName: e.target.value } : r))
                           )
                         }
-                        className="col-span-5 border border-white/10 bg-carbon-950 px-2 py-1 text-xs text-ink-primary"
+                        className="col-span-4 border border-white/10 bg-carbon-950 px-2 py-1 text-xs text-ink-primary"
                       />
                       <input
                         type="number"
-                        aria-label="Booyahs"
-                        title="Booyahs"
-                        value={row.wins}
+                        aria-label="Matches played"
+                        title="Matches (M)"
+                        value={row.matches}
                         onChange={(e) =>
                           setTableRows((prev) =>
-                            prev.map((r) => (r.id === row.id ? { ...r, wins: Number(e.target.value) || 0 } : r))
+                            prev.map((r) => (r.id === row.id ? { ...r, matches: Math.max(0, Number(e.target.value) || 0) } : r))
                           )
                         }
-                        className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
+                        className="col-span-1 border border-white/10 bg-carbon-950 px-1 py-1 text-xs font-mono text-ink-primary text-center"
                       />
                       <input
                         type="number"
                         aria-label="Placement Points"
-                        title="Placement Pts"
+                        title="Placement Pts (PP)"
                         value={row.placePts}
                         onChange={(e) =>
                           setTableRows((prev) =>
@@ -1097,12 +1161,24 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
                       />
                       <input
                         type="number"
-                        aria-label="Eliminations"
-                        title="Elims"
+                        aria-label="Kill Points"
+                        title="Kill Pts (KP)"
                         value={row.kills}
                         onChange={(e) =>
                           setTableRows((prev) =>
                             prev.map((r) => (r.id === row.id ? { ...r, kills: Number(e.target.value) || 0 } : r))
+                          )
+                        }
+                        className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
+                      />
+                      <input
+                        type="number"
+                        aria-label="Booyahs"
+                        title="Booyahs (B)"
+                        value={row.wins}
+                        onChange={(e) =>
+                          setTableRows((prev) =>
+                            prev.map((r) => (r.id === row.id ? { ...r, wins: Number(e.target.value) || 0 } : r))
                           )
                         }
                         className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
@@ -1119,7 +1195,7 @@ export function GraphicsStudio({ embedded = false }: { embedded?: boolean }) {
                   ))}
                 </div>
                 <div className="flex items-center justify-between text-[10px] font-mono text-ink-muted">
-                  <span>Cols: Squad · Booyah · Place Pts · Elims</span>
+                  <span>Cols: Team · M · PP · KP · B</span>
                   <button
                     type="button"
                     onClick={() =>

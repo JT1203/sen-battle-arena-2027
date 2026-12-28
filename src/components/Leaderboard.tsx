@@ -25,6 +25,9 @@ export function Leaderboard(_props: LeaderboardProps) {
   const game = EVENT_CONFIG.games[scoredGameId];
   const scoring = state?.freefireScoring ?? game.scoring!;
   const rows = computeLeaderboard(scoredGameId, liveEntries[scoredGameId], scoring);
+  const matchCount =
+    state?.freefireMatches?.length ??
+    rows.reduce((max, r) => Math.max(max, r.matchesPlayed), 0);
   const topThree = rows.slice(0, 3);
   const hasResults = rows.length > 0;
   const placementScale = formatPlacementScale(scoring);
@@ -64,15 +67,25 @@ export function Leaderboard(_props: LeaderboardProps) {
           index="05"
           eyebrow="Official Standings"
           title="Dynamic Leaderboard"
-          description="Automated Free Fire scoreboard powered by official placement, elimination, penalty, and tie-breaker formulas. BGMI uses 4v4 TDM format."
+          description="Live Free Fire standings calculated automatically from match-by-match placement and elimination points. BGMI uses 4v4 TDM format."
           rightSlot={
-            <div className="inline-flex items-center gap-2 border border-white/15 bg-carbon-900 px-4 py-2 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink-primary">
-              <Flame
-                className="h-3.5 w-3.5"
-                style={{ color: game.accentHex }}
-                strokeWidth={2}
-              />
-              <span>{game.shortName} Standings</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 border border-white/15 bg-carbon-900 px-3.5 py-2 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink-primary tabular">
+                <span className="text-arena-orange">{matchCount}</span>
+                <span>{matchCount === 1 ? "Match" : "Matches"}</span>
+              </div>
+              <div className="inline-flex items-center gap-2 border border-white/15 bg-carbon-900 px-3.5 py-2 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink-primary tabular">
+                <span className="text-emerald-400">{rows.length}</span>
+                <span>{rows.length === 1 ? "Team" : "Teams"}</span>
+              </div>
+              <div className="inline-flex items-center gap-2 border border-white/15 bg-carbon-900 px-3.5 py-2 font-mono text-[11px] font-medium tracking-[0.12em] uppercase text-ink-primary">
+                <Flame
+                  className="h-3.5 w-3.5"
+                  style={{ color: game.accentHex }}
+                  strokeWidth={2}
+                />
+                <span>{game.shortName}</span>
+              </div>
             </div>
           }
         />
@@ -92,7 +105,7 @@ export function Leaderboard(_props: LeaderboardProps) {
                 <span>
                   {game.shortName} formula:{" "}
                   <strong className="font-mono text-ink-primary font-medium">
-                    Placement Pts + (Elims × {scoring.eliminationPoint}) − Penalties
+                    Placement Pts (P.P.) + Kill Pts (Kills × {scoring.eliminationPoint})
                   </strong>
                 </span>
               </div>
@@ -144,26 +157,26 @@ export function Leaderboard(_props: LeaderboardProps) {
                 <table className="w-full min-w-[680px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-white/12 bg-carbon-950">
-                      <th className="py-3.5 pl-5 pr-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted w-[76px]">
+                      <th className="py-3.5 pl-5 pr-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted w-[80px]">
                         Rank
                       </th>
                       <th className="py-3.5 px-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted">
-                        Squad Name
+                        Team Name
                       </th>
-                      <th className="py-3.5 px-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted text-right w-[88px]">
-                        Matches
+                      <th className="py-3.5 px-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted text-center w-[76px]">
+                        M
                       </th>
-                      <th className="py-3.5 px-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted text-right w-[108px]">
-                        Place Pts
+                      <th className="py-3.5 px-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted text-center w-[108px]">
+                        Booyah
                       </th>
                       <th className="py-3.5 px-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted text-right w-[92px]">
-                        Elims
+                        P.P.
                       </th>
-                      <th className="py-3.5 px-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted text-right w-[96px]">
-                        Penalties
+                      <th className="py-3.5 px-3 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-ink-muted text-right w-[92px]">
+                        K.P.
                       </th>
                       <th className="py-3.5 pl-3 pr-5 font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-arena-orange text-right w-[112px]">
-                        Total Pts
+                        Total
                       </th>
                     </tr>
                   </thead>
@@ -190,7 +203,7 @@ export function Leaderboard(_props: LeaderboardProps) {
                           >
                             <td className="py-4 pl-5 pr-3">
                               <span className={`font-display text-2xl font-bold tabular ${rankColor}`}>
-                                #{String(row.rank).padStart(2, "0")}
+                                {String(row.rank).padStart(2, "0")}
                               </span>
                             </td>
                             <td className="py-4 px-3">
@@ -210,17 +223,24 @@ export function Leaderboard(_props: LeaderboardProps) {
                                 )}
                               </div>
                             </td>
-                            <td className="py-4 px-3 text-right font-mono text-sm text-ink-secondary tabular">
+                            <td className="py-4 px-3 text-center font-mono text-sm text-ink-secondary tabular">
                               {row.matchesPlayed}
+                            </td>
+                            <td className="py-4 px-3 text-center font-mono text-sm tabular">
+                              {row.wins > 0 ? (
+                                <span className="inline-flex items-center gap-1 text-[#F5B041] font-semibold">
+                                  <Trophy className="h-3.5 w-3.5" strokeWidth={2} />
+                                  {row.wins}
+                                </span>
+                              ) : (
+                                <span className="text-ink-muted">—</span>
+                              )}
                             </td>
                             <td className="py-4 px-3 text-right font-mono text-sm text-ink-primary tabular">
                               {row.placementPoints}
                             </td>
                             <td className="py-4 px-3 text-right font-mono text-sm text-ink-primary tabular">
-                              {row.eliminations}
-                            </td>
-                            <td className="py-4 px-3 text-right font-mono text-sm tabular text-rose-400">
-                              {row.penalties > 0 ? `−${row.penalties}` : "0"}
+                              {row.eliminationPoints}
                             </td>
                             <td className="py-4 pl-3 pr-5 text-right font-display text-2xl font-bold text-arena-orange tabular">
                               {row.totalPoints}

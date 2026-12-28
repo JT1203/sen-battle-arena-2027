@@ -18,6 +18,7 @@ export interface ComputedLeaderboardRow {
   totalPoints: number;
   wins: number;
   lastMatchPlacement: number;
+  lastMatchPoints?: number;
   isTied: boolean;
 }
 
@@ -68,18 +69,21 @@ export function computeLeaderboard(
       wins,
       lastMatchPlacement,
       isTied: false,
+      lastMatchPoints: entry.highestSingleMatchElims ?? 0,
     };
   });
 
   computed.sort((a, b) => {
     if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
 
-    // Tie-breaker order: Booyahs -> Eliminations -> Placement Pts -> Best last match
+    // Vinci-Suite / Free Fire tie-breaker order: Booyahs -> Kill Pts -> Placement Pts -> Last Match Points
     if (b.wins !== a.wins) return b.wins - a.wins;
     if (b.eliminationPoints !== a.eliminationPoints)
       return b.eliminationPoints - a.eliminationPoints;
     if (b.placementPoints !== a.placementPoints)
       return b.placementPoints - a.placementPoints;
+    if (b.lastMatchPoints !== a.lastMatchPoints)
+      return b.lastMatchPoints - a.lastMatchPoints;
     if (a.lastMatchPlacement !== b.lastMatchPlacement)
       return a.lastMatchPlacement - b.lastMatchPlacement;
 
@@ -108,4 +112,69 @@ export function formatPlacementScale(scoring: ScoringRules): { rank: number; poi
   return Object.entries(scoring.placementPoints)
     .map(([rank, points]) => ({ rank: Number(rank), points }))
     .sort((a, b) => a.rank - b.rank);
+}
+
+export interface FreeFireMatchResult {
+  teamName: string;
+  tag?: string;
+  place: number;
+  kills: number;
+}
+
+export interface FreeFireMatchRecord {
+  id: string;
+  matchNumber: number;
+  label?: string;
+  createdAt: string;
+  results: FreeFireMatchResult[];
+}
+
+export function buildEntriesFromMatches(
+  matches: FreeFireMatchRecord[],
+  scoring: ScoringRules
+): LeaderboardEntryInput[] {
+  const ordered = [...matches].sort((a, b) => a.matchNumber - b.matchNumber);
+  const byTeam = new Map<
+    string,
+    {
+      squadName: string;
+      tag?: string;
+      placements: number[];
+      eliminations: number;
+      lastMatchPoints: number;
+    }
+  >();
+
+  for (const m of ordered) {
+    for (const r of m.results) {
+      const name = r.teamName.trim();
+      if (!name) continue;
+      const key = name.toLowerCase();
+      const existing = byTeam.get(key) ?? {
+        squadName: name,
+        tag: r.tag,
+        placements: [],
+        eliminations: 0,
+        lastMatchPoints: 0,
+      };
+      const placePts = scoring.placementPoints[r.place] ?? 0;
+      const matchPts = placePts + r.kills * scoring.eliminationPoint;
+      existing.placements.push(r.place);
+      existing.eliminations += r.kills;
+      existing.lastMatchPoints = matchPts;
+      if (r.tag && !existing.tag) existing.tag = r.tag;
+      byTeam.set(key, existing);
+    }
+  }
+
+  return Array.from(byTeam.entries()).map(([key, t], idx) => ({
+    id: `ff-${idx + 1}-${key.replace(/[^a-z0-9]+/g, "-")}`,
+    squadName: t.squadName,
+    tag: t.tag,
+    matchesPlayed: t.placements.length,
+    placements: t.placements,
+    eliminations: t.eliminations,
+    penalties: 0,
+    highestSingleMatchElims: t.lastMatchPoints,
+  }));
 }

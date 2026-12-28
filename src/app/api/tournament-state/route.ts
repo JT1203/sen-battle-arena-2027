@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { findRegistrationById, getAdminPin, verifyTicketCode } from "@/lib/store";
 import {
+  buildEntriesFromMatches,
   readTournamentState,
   writeTournamentState,
   type AnnouncementLevel,
+  type FreeFireMatchRecord,
+  type FreeFireMatchResult,
   type TournamentState,
 } from "@/lib/tournament-state";
 import { EVENT_CONFIG, type GameId, type LeaderboardEntryInput, type ScoringRules } from "@/config/event";
@@ -69,6 +72,39 @@ function sanitizeScoringRules(input: unknown, fallback?: ScoringRules): ScoringR
   return { eliminationPoint, placementPoints: finalPlacements, tieBreakers, note };
 }
 
+function sanitizeFreeFireMatches(input: unknown): FreeFireMatchRecord[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((raw, idx) => {
+      const m = (raw ?? {}) as Record<string, unknown>;
+      const matchNumber = Math.max(1, Math.floor(Number(m.matchNumber ?? idx + 1) || idx + 1));
+      const resultsRaw = Array.isArray(m.results) ? m.results : [];
+      const results: FreeFireMatchResult[] = resultsRaw
+        .map((rr) => {
+          const o = (rr ?? {}) as Record<string, unknown>;
+          const teamName = String(o.teamName ?? "").trim().slice(0, 40);
+          if (!teamName) return null;
+          return {
+            teamName,
+            tag: o.tag ? String(o.tag).trim().toUpperCase().slice(0, 6) : undefined,
+            place: Math.min(20, Math.max(1, Math.floor(Number(o.place ?? 12) || 12))),
+            kills: Math.min(200, Math.max(0, Math.floor(Number(o.kills ?? 0) || 0))),
+          } as FreeFireMatchResult;
+        })
+        .filter((x): x is FreeFireMatchResult => x !== null);
+      if (results.length === 0) return null;
+      return {
+        id: String(m.id || `match-${matchNumber}-${Date.now()}`),
+        matchNumber,
+        label: m.label ? String(m.label).trim().slice(0, 40) : undefined,
+        createdAt: typeof m.createdAt === "string" ? m.createdAt : new Date().toISOString(),
+        results,
+      } as FreeFireMatchRecord;
+    })
+    .filter((x): x is FreeFireMatchRecord => x !== null)
+    .sort((a, b) => a.matchNumber - b.matchNumber);
+}
+
 export async function GET(req: Request) {
   const state = readTournamentState();
   const url = new URL(req.url);
@@ -117,6 +153,7 @@ export async function GET(req: Request) {
       bgmiEntryMode: state.bgmiEntryMode,
       rooms: publicRooms,
       freefireScoring: state.freefireScoring,
+      freefireMatches: state.freefireMatches ?? [],
       leaderboard: state.leaderboard,
     },
   });
@@ -173,11 +210,30 @@ export async function PUT(req: Request) {
     });
   }
 
+  let scoringChanged = false;
   if (body.freefireScoring && typeof body.freefireScoring === "object") {
     next.freefireScoring = sanitizeScoringRules(
       body.freefireScoring,
       current.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring
     );
+    scoringChanged = true;
+  }
+
+  let matchesChanged = false;
+  if (body.freefireMatches !== undefined) {
+    next.freefireMatches = sanitizeFreeFireMatches(body.freefireMatches);
+    matchesChanged = true;
+  }
+
+  const activeScoring = next.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
+  if (matchesChanged || (scoringChanged && (next.freefireMatches?.length ?? 0) > 0)) {
+    next.leaderboard = {
+      lastUpdatedIso: nowIso,
+      entries: {
+        bgmi: current.leaderboard.entries.bgmi,
+        freefire: buildEntriesFromMatches(next.freefireMatches ?? [], activeScoring),
+      },
+    };
   }
 
   if (body.leaderboard && typeof body.leaderboard === "object") {

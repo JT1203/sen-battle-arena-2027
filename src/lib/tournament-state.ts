@@ -21,11 +21,24 @@ export interface RoomCredentialState {
   updatedAt: string | null;
 }
 
+import {
+  buildEntriesFromMatches,
+  type FreeFireMatchRecord,
+  type FreeFireMatchResult,
+} from "@/lib/scoring";
+
+export {
+  buildEntriesFromMatches,
+  type FreeFireMatchRecord,
+  type FreeFireMatchResult,
+};
+
 export interface TournamentState {
   announcement: AnnouncementState;
   bgmiEntryMode: "individual" | "squad";
   rooms: Record<GameId, RoomCredentialState>;
   freefireScoring?: ScoringRules;
+  freefireMatches?: FreeFireMatchRecord[];
   leaderboard: {
     lastUpdatedIso: string | null;
     entries: Record<GameId, LeaderboardEntryInput[]>;
@@ -72,6 +85,7 @@ export function getDefaultTournamentState(): TournamentState {
           note: EVENT_CONFIG.games.freefire.scoring.note,
         }
       : undefined,
+    freefireMatches: [],
     leaderboard: {
       lastUpdatedIso: EVENT_CONFIG.leaderboard.lastUpdatedIso,
       entries: {
@@ -115,6 +129,7 @@ export function readTournamentState(): TournamentState {
               : defaults.freefireScoring?.note ?? "",
           }
         : defaults.freefireScoring,
+      freefireMatches: Array.isArray(raw.freefireMatches) ? raw.freefireMatches : [],
       leaderboard: {
         lastUpdatedIso: raw.leaderboard?.lastUpdatedIso ?? defaults.leaderboard.lastUpdatedIso,
         entries: {
