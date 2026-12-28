@@ -818,7 +818,8 @@ export function AdminDashboard() {
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
                                 <div className="font-mono text-[10.5px] text-ink-muted tabular">
-                                  {r.ticketId} · Capt ID: {r.collegeId}
+                                  {r.ticketId}
+                                  {r.collegeId ? ` · Capt ID: ${r.collegeId}` : ""}
                                 </div>
                                 <h3 className="font-display text-3xl font-bold uppercase text-ink-primary mt-0.5">
                                   {r.squadName}
@@ -829,7 +830,8 @@ export function AdminDashboard() {
                                   )}
                                 </h3>
                                 <div className="text-xs text-ink-secondary mt-0.5">
-                                  Captain: {r.fullName} · {r.phone} · {r.email}
+                                  Captain: {r.fullName} · {r.phone}
+                                  {r.email ? ` · ${r.email}` : ""}
                                 </div>
                               </div>
 
@@ -974,12 +976,14 @@ export function AdminDashboard() {
                               </td>
                               <td className="py-3.5 px-4 text-xs text-ink-secondary font-mono">
                                 <div>{r.phone}</div>
-                                <div className="text-ink-muted truncate max-w-[180px]">
-                                  {r.email}
-                                </div>
+                                {r.email && (
+                                  <div className="text-ink-muted truncate max-w-[180px]">
+                                    {r.email}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-3.5 px-4 font-mono text-xs text-ink-secondary">
-                                {r.collegeId}
+                                {r.collegeId || <span className="text-ink-muted">—</span>}
                               </td>
                               <td className="py-3.5 px-4">
                                 {r.checkedIn ? (
@@ -1100,10 +1104,10 @@ export function AdminDashboard() {
                   </div>
                   <div className="border border-white/10 bg-carbon-950 p-3">
                     <div className="font-mono text-[9.5px] uppercase text-ink-muted">
-                      College ID
+                      {selectedRecord.collegeId ? "College ID" : "Captain Contact"}
                     </div>
                     <div className="font-mono text-ink-primary mt-0.5">
-                      {selectedRecord.collegeId}
+                      {selectedRecord.collegeId || selectedRecord.phone}
                     </div>
                   </div>
                 </div>
@@ -1125,13 +1129,15 @@ export function AdminDashboard() {
                     WhatsApp
                     <ExternalLink className="h-3 w-3" />
                   </a>
-                  <a
-                    href={`mailto:${selectedRecord.email}`}
-                    className="inline-flex items-center gap-1.5 border border-white/15 bg-carbon-950 px-3 py-2 font-mono text-xs text-ink-secondary hover:text-ink-primary"
-                  >
-                    <Mail className="h-3.5 w-3.5 text-arena-orange" />
-                    {selectedRecord.email}
-                  </a>
+                  {selectedRecord.email && (
+                    <a
+                      href={`mailto:${selectedRecord.email}`}
+                      className="inline-flex items-center gap-1.5 border border-white/15 bg-carbon-950 px-3 py-2 font-mono text-xs text-ink-secondary hover:text-ink-primary"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-arena-orange" />
+                      {selectedRecord.email}
+                    </a>
+                  )}
                 </div>
 
                 {selectedRecord.entryType !== "squad" && !selectedRecord.players?.length ? (

@@ -135,7 +135,7 @@ export async function POST(req: Request) {
 
   const fullName = String(body.fullName ?? "").trim() || players[0].fullName;
 
-  const result = createRegistration({
+  const result = await createRegistration({
     game: game as GameId,
     entryType: "squad",
     fullName,
@@ -155,7 +155,7 @@ export async function POST(req: Request) {
   // Auto-add newly registered Free Fire squads to the live points table (M = 0, Pts = 0)
   if (result.record.game === "freefire") {
     try {
-      syncFreeFirePointsFromRegistrations();
+      await syncFreeFirePointsFromRegistrations();
     } catch {
       // Never block ticket generation if state sync fails
     }
@@ -164,7 +164,7 @@ export async function POST(req: Request) {
   let emailStatusResponse = null;
   if (email) {
     const emailStatus = await sendTicketEmail(result.record, resolveOrigin(req));
-    saveEmailStatus(result.record.ticketId, emailStatus);
+    await saveEmailStatus(result.record.ticketId, emailStatus);
     emailStatusResponse = {
       sent: emailStatus.sent,
       mode: emailStatus.mode,

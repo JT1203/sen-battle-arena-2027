@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const records = readRegistrations();
+  const records = await readRegistrations();
   const matches = records.filter((r) => {
     const phoneMatch = r.phone.replace(/\D/g, "").slice(-10) === phoneDigits;
     if (!phoneMatch) return false;

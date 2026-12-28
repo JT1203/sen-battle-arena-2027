@@ -13,7 +13,7 @@ export async function GET(
   const url = new URL(req.url);
   const code = url.searchParams.get("code") ?? "";
 
-  const record = findRegistrationById(id);
+  const record = await findRegistrationById(id);
   if (!record) {
     return NextResponse.json(
       { valid: false, error: "Ticket not found in official registration records." },

@@ -2,6 +2,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { EVENT_CONFIG, type GameId, type LeaderboardEntryInput, type ScoringRules } from "@/config/event";
 import { readRegistrations } from "@/lib/store";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
+import {
+  buildEntriesFromMatches,
+  type FreeFireMatchRecord,
+  type FreeFireMatchResult,
+} from "@/lib/scoring";
+
+export {
+  buildEntriesFromMatches,
+  type FreeFireMatchRecord,
+  type FreeFireMatchResult,
+};
 
 export type AnnouncementLevel = "info" | "live" | "urgent";
 
@@ -21,18 +33,6 @@ export interface RoomCredentialState {
   published: boolean;
   updatedAt: string | null;
 }
-
-import {
-  buildEntriesFromMatches,
-  type FreeFireMatchRecord,
-  type FreeFireMatchResult,
-} from "@/lib/scoring";
-
-export {
-  buildEntriesFromMatches,
-  type FreeFireMatchRecord,
-  type FreeFireMatchResult,
-};
 
 export interface TournamentState {
   announcement: AnnouncementState;
@@ -97,58 +97,117 @@ export function getDefaultTournamentState(): TournamentState {
   };
 }
 
+function normalizeState(raw: Partial<TournamentState> | null): TournamentState {
+  const defaults = getDefaultTournamentState();
+  if (!raw) return defaults;
+  return {
+    announcement: { ...defaults.announcement, ...(raw.announcement || {}) },
+    bgmiEntryMode: "squad",
+    rooms: {
+      bgmi: { ...defaults.rooms.bgmi, ...(raw.rooms?.bgmi || {}) },
+      freefire: { ...defaults.rooms.freefire, ...(raw.rooms?.freefire || {}) },
+    },
+    freefireScoring: raw.freefireScoring?.placementPoints
+      ? {
+          eliminationPoint: Number(raw.freefireScoring.eliminationPoint) || 0,
+          placementPoints: raw.freefireScoring.placementPoints,
+          tieBreakers: Array.isArray(raw.freefireScoring.tieBreakers)
+            ? raw.freefireScoring.tieBreakers
+            : defaults.freefireScoring?.tieBreakers ?? [],
+          note:
+            typeof raw.freefireScoring.note === "string"
+              ? raw.freefireScoring.note
+              : defaults.freefireScoring?.note ?? "",
+        }
+      : defaults.freefireScoring,
+    freefireMatches: Array.isArray(raw.freefireMatches) ? raw.freefireMatches : [],
+    leaderboard: {
+      lastUpdatedIso: raw.leaderboard?.lastUpdatedIso ?? defaults.leaderboard.lastUpdatedIso,
+      entries: {
+        bgmi: Array.isArray(raw.leaderboard?.entries?.bgmi)
+          ? raw.leaderboard.entries.bgmi
+          : defaults.leaderboard.entries.bgmi,
+        freefire: Array.isArray(raw.leaderboard?.entries?.freefire)
+          ? raw.leaderboard.entries.freefire
+          : defaults.leaderboard.entries.freefire,
+      },
+    },
+  };
+}
+
 function ensureDir(): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 }
 
-export function readTournamentState(): TournamentState {
+export async function readTournamentState(): Promise<TournamentState> {
+  const sb = getSupabaseAdmin();
+  if (sb) {
+    const { data, error } = await sb
+      .from("tournament_state")
+      .select("*")
+      .eq("id", 1)
+      .maybeSingle();
+    if (error) {
+      console.error("[supabase] readTournamentState error:", error.message);
+      return getDefaultTournamentState();
+    }
+    if (!data) {
+      return getDefaultTournamentState();
+    }
+    return normalizeState({
+      announcement: data.announcement as AnnouncementState,
+      bgmiEntryMode: data.bgmi_entry_mode as "individual" | "squad",
+      rooms: data.rooms as Record<GameId, RoomCredentialState>,
+      freefireScoring: data.freefire_scoring as ScoringRules | undefined,
+      freefireMatches: data.freefire_matches as FreeFireMatchRecord[] | undefined,
+      leaderboard: {
+        lastUpdatedIso: (data.leaderboard_last_updated_iso as string | null) ?? null,
+        entries: (data.leaderboard_entries as Record<GameId, LeaderboardEntryInput[]>) ?? {
+          bgmi: [],
+          freefire: [],
+        },
+      },
+    });
+  }
+
   ensureDir();
-  const defaults = getDefaultTournamentState();
   if (!fs.existsSync(STATE_PATH)) {
-    return defaults;
+    return getDefaultTournamentState();
   }
   try {
     const raw = JSON.parse(fs.readFileSync(STATE_PATH, "utf8")) as Partial<TournamentState>;
-    return {
-      announcement: { ...defaults.announcement, ...(raw.announcement || {}) },
-      bgmiEntryMode: "squad",
-      rooms: {
-        bgmi: { ...defaults.rooms.bgmi, ...(raw.rooms?.bgmi || {}) },
-        freefire: { ...defaults.rooms.freefire, ...(raw.rooms?.freefire || {}) },
-      },
-      freefireScoring: raw.freefireScoring?.placementPoints
-        ? {
-            eliminationPoint: Number(raw.freefireScoring.eliminationPoint) || 0,
-            placementPoints: raw.freefireScoring.placementPoints,
-            tieBreakers: Array.isArray(raw.freefireScoring.tieBreakers)
-              ? raw.freefireScoring.tieBreakers
-              : defaults.freefireScoring?.tieBreakers ?? [],
-            note: typeof raw.freefireScoring.note === "string"
-              ? raw.freefireScoring.note
-              : defaults.freefireScoring?.note ?? "",
-          }
-        : defaults.freefireScoring,
-      freefireMatches: Array.isArray(raw.freefireMatches) ? raw.freefireMatches : [],
-      leaderboard: {
-        lastUpdatedIso: raw.leaderboard?.lastUpdatedIso ?? defaults.leaderboard.lastUpdatedIso,
-        entries: {
-          bgmi: Array.isArray(raw.leaderboard?.entries?.bgmi)
-            ? raw.leaderboard.entries.bgmi
-            : defaults.leaderboard.entries.bgmi,
-          freefire: Array.isArray(raw.leaderboard?.entries?.freefire)
-            ? raw.leaderboard.entries.freefire
-            : defaults.leaderboard.entries.freefire,
-        },
-      },
-    };
+    return normalizeState(raw);
   } catch {
-    return defaults;
+    return getDefaultTournamentState();
   }
 }
 
-export function writeTournamentState(state: TournamentState): TournamentState {
+export async function writeTournamentState(state: TournamentState): Promise<TournamentState> {
+  const sb = getSupabaseAdmin();
+  if (sb) {
+    const { error } = await sb.from("tournament_state").upsert(
+      {
+        id: 1,
+        announcement: state.announcement,
+        bgmi_entry_mode: state.bgmiEntryMode,
+        rooms: state.rooms,
+        freefire_scoring: state.freefireScoring ?? null,
+        freefire_matches: state.freefireMatches ?? [],
+        leaderboard_last_updated_iso: state.leaderboard.lastUpdatedIso,
+        leaderboard_entries: state.leaderboard.entries,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" }
+    );
+    if (error) {
+      console.error("[supabase] writeTournamentState error:", error.message);
+      throw new Error("Could not save tournament state to database.");
+    }
+    return state;
+  }
+
   ensureDir();
   const tmpPath = path.join(DATA_DIR, `tournament-state.${process.pid}.${Date.now()}.tmp`);
   fs.writeFileSync(tmpPath, JSON.stringify(state, null, 2), "utf8");
@@ -156,8 +215,9 @@ export function writeTournamentState(state: TournamentState): TournamentState {
   return state;
 }
 
-export function getRegisteredFreeFireTeams(): { squadName: string; tag?: string }[] {
-  return readRegistrations()
+export async function getRegisteredFreeFireTeams(): Promise<{ squadName: string; tag?: string }[]> {
+  const records = await readRegistrations();
+  return records
     .filter((r) => r.game === "freefire" && (r.squadName || r.fullName))
     .map((r) => ({
       squadName: (r.squadName || r.fullName).trim(),
@@ -165,10 +225,10 @@ export function getRegisteredFreeFireTeams(): { squadName: string; tag?: string 
     }));
 }
 
-export function syncFreeFirePointsFromRegistrations(): TournamentState {
-  const current = readTournamentState();
+export async function syncFreeFirePointsFromRegistrations(): Promise<TournamentState> {
+  const current = await readTournamentState();
   const scoring = current.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
-  const registeredTeams = getRegisteredFreeFireTeams();
+  const registeredTeams = await getRegisteredFreeFireTeams();
   const rebuilt = buildEntriesFromMatches(
     current.freefireMatches ?? [],
     scoring,

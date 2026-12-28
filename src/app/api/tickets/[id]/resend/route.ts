@@ -28,12 +28,12 @@ export async function POST(
   }
 
   const { id } = await context.params;
-  const record = findRegistrationById(decodeURIComponent(id));
+  const record = await findRegistrationById(decodeURIComponent(id));
   if (!record) {
     return NextResponse.json({ error: "Registration not found." }, { status: 404 });
   }
 
   const emailStatus = await sendTicketEmail(record, resolveOrigin(req));
-  saveEmailStatus(record.ticketId, emailStatus);
+  await saveEmailStatus(record.ticketId, emailStatus);
   return NextResponse.json({ ok: emailStatus.sent, emailStatus });
 }

@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     );
   }
 
-  const records = readRegistrations();
+  const records = await readRegistrations();
   const bgmiRecords = records.filter((r) => r.game === "bgmi");
   const ffRecords = records.filter((r) => r.game === "freefire");
   const totalPlayers =

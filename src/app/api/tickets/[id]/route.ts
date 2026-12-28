@@ -23,13 +23,13 @@ export async function DELETE(
     return NextResponse.json({ error: "Ticket ID is required." }, { status: 400 });
   }
 
-  const deleted = deleteRegistration(ticketId);
+  const deleted = await deleteRegistration(ticketId);
   if (!deleted) {
     return NextResponse.json({ error: "Registration not found." }, { status: 404 });
   }
 
   try {
-    syncFreeFirePointsFromRegistrations();
+    await syncFreeFirePointsFromRegistrations();
   } catch {
     // ignore sync error after delete
   }

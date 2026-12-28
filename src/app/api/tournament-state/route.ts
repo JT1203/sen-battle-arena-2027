@@ -107,13 +107,13 @@ function sanitizeFreeFireMatches(input: unknown): FreeFireMatchRecord[] {
 }
 
 export async function GET(req: Request) {
-  const state = readTournamentState();
+  const state = await readTournamentState();
   const url = new URL(req.url);
   const adminPin = req.headers.get("x-admin-pin") ?? "";
   const isAdmin = adminPin === getAdminPin();
 
   // Always merge live Free Fire registrations so previously-registered teams also appear
-  const registeredFreeFireTeams = getRegisteredFreeFireTeams();
+  const registeredFreeFireTeams = await getRegisteredFreeFireTeams();
   const activeScoring = state.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
   const mergedFreeFireEntries = buildEntriesFromMatches(
     state.freefireMatches ?? [],
@@ -144,7 +144,7 @@ export async function GET(req: Request) {
   const code = url.searchParams.get("code") ?? "";
   let allowedGame: GameId | null = null;
   if (ticketId && code) {
-    const rec = findRegistrationById(ticketId);
+    const rec = await findRegistrationById(ticketId);
     if (rec && rec.checkedIn && verifyTicketCode(rec, code)) {
       allowedGame = rec.game;
     }
@@ -196,7 +196,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const current = readTournamentState();
+  const current = await readTournamentState();
   const next: TournamentState = { ...current };
   const nowIso = new Date().toISOString();
 
@@ -258,7 +258,7 @@ export async function PUT(req: Request) {
         freefire: buildEntriesFromMatches(
           next.freefireMatches ?? [],
           activeScoring,
-          getRegisteredFreeFireTeams()
+          await getRegisteredFreeFireTeams()
         ),
       },
     };
@@ -282,6 +282,6 @@ export async function PUT(req: Request) {
     };
   }
 
-  const saved = writeTournamentState(next);
+  const saved = await writeTournamentState(next);
   return NextResponse.json({ ok: true, state: saved });
 }

@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const existing = findRegistrationById(ticketId);
+  const existing = await findRegistrationById(ticketId);
   if (!existing) {
     return NextResponse.json(
       { error: "No ticket found with that ID." },
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const updated = setCheckInStatus(existing.ticketId, checkedIn);
+  const updated = await setCheckInStatus(existing.ticketId, checkedIn);
   if (!updated) {
     return NextResponse.json({ error: "Could not update check-in status." }, { status: 500 });
   }
