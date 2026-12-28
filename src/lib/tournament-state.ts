@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { EVENT_CONFIG, type GameId, type LeaderboardEntryInput, type ScoringRules } from "@/config/event";
+import { readRegistrations } from "@/lib/store";
 
 export type AnnouncementLevel = "info" | "live" | "urgent";
 
@@ -153,4 +154,35 @@ export function writeTournamentState(state: TournamentState): TournamentState {
   fs.writeFileSync(tmpPath, JSON.stringify(state, null, 2), "utf8");
   fs.renameSync(tmpPath, STATE_PATH);
   return state;
+}
+
+export function getRegisteredFreeFireTeams(): { squadName: string; tag?: string }[] {
+  return readRegistrations()
+    .filter((r) => r.game === "freefire" && (r.squadName || r.fullName))
+    .map((r) => ({
+      squadName: (r.squadName || r.fullName).trim(),
+      tag: r.squadTag?.trim().toUpperCase() || undefined,
+    }));
+}
+
+export function syncFreeFirePointsFromRegistrations(): TournamentState {
+  const current = readTournamentState();
+  const scoring = current.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
+  const registeredTeams = getRegisteredFreeFireTeams();
+  const rebuilt = buildEntriesFromMatches(
+    current.freefireMatches ?? [],
+    scoring,
+    registeredTeams
+  );
+  const next: TournamentState = {
+    ...current,
+    leaderboard: {
+      lastUpdatedIso: current.leaderboard.lastUpdatedIso ?? new Date().toISOString(),
+      entries: {
+        bgmi: current.leaderboard.entries.bgmi,
+        freefire: rebuilt,
+      },
+    },
+  };
+  return writeTournamentState(next);
 }

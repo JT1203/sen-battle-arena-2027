@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { findRegistrationById, getAdminPin, verifyTicketCode } from "@/lib/store";
 import {
   buildEntriesFromMatches,
+  getRegisteredFreeFireTeams,
   readTournamentState,
   writeTournamentState,
   type AnnouncementLevel,
@@ -231,7 +232,11 @@ export async function PUT(req: Request) {
       lastUpdatedIso: nowIso,
       entries: {
         bgmi: current.leaderboard.entries.bgmi,
-        freefire: buildEntriesFromMatches(next.freefireMatches ?? [], activeScoring),
+        freefire: buildEntriesFromMatches(
+          next.freefireMatches ?? [],
+          activeScoring,
+          getRegisteredFreeFireTeams()
+        ),
       },
     };
   }

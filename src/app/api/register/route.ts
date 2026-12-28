@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { EVENT_CONFIG, type GameId } from "@/config/event";
 import { createRegistration, saveEmailStatus } from "@/lib/store";
 import { sendTicketEmail } from "@/lib/mailer";
+import { syncFreeFirePointsFromRegistrations } from "@/lib/tournament-state";
 import { toPublicTicket, type RosterPlayer } from "@/lib/tickets";
 
 export const runtime = "nodejs";
@@ -149,6 +150,15 @@ export async function POST(req: Request) {
 
   if (!result.record) {
     return NextResponse.json({ error: result.error }, { status: result.status });
+  }
+
+  // Auto-add newly registered Free Fire squads to the live points table (M = 0, Pts = 0)
+  if (result.record.game === "freefire") {
+    try {
+      syncFreeFirePointsFromRegistrations();
+    } catch {
+      // Never block ticket generation if state sync fails
+    }
   }
 
   let emailStatusResponse = null;

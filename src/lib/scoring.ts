@@ -131,7 +131,8 @@ export interface FreeFireMatchRecord {
 
 export function buildEntriesFromMatches(
   matches: FreeFireMatchRecord[],
-  scoring: ScoringRules
+  scoring: ScoringRules,
+  registeredTeams: { squadName: string; tag?: string }[] = []
 ): LeaderboardEntryInput[] {
   const ordered = [...matches].sort((a, b) => a.matchNumber - b.matchNumber);
   const byTeam = new Map<
@@ -144,6 +145,22 @@ export function buildEntriesFromMatches(
       lastMatchPoints: number;
     }
   >();
+
+  // Seed all registered Free Fire squads first (M = 0, Pts = 0 until they play a match)
+  for (const reg of registeredTeams) {
+    const name = reg.squadName.trim();
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (!byTeam.has(key)) {
+      byTeam.set(key, {
+        squadName: name,
+        tag: reg.tag,
+        placements: [],
+        eliminations: 0,
+        lastMatchPoints: 0,
+      });
+    }
+  }
 
   for (const m of ordered) {
     for (const r of m.results) {

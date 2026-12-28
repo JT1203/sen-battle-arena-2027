@@ -88,6 +88,7 @@ export function AdminTournamentControls({
     ...defaultFfScoring.placementPoints,
   });
   const [matches, setMatches] = useState<FreeFireMatchRecord[]>([]);
+  const [registeredTeams, setRegisteredTeams] = useState<{ squadName: string; tag?: string }[]>([]);
   const [subTab, setSubTab] = useState<PointsSubTab>("standings");
   const [expandedMatchId, setExpandedMatchId] = useState<string | null>(null);
 
@@ -137,6 +138,12 @@ export function AdminTournamentControls({
           }
           const loadedMatches = Array.isArray(s.freefireMatches) ? s.freefireMatches : [];
           setMatches(loadedMatches);
+          setRegisteredTeams(
+            (s.leaderboard?.entries?.freefire ?? []).map((e) => ({
+              squadName: e.squadName,
+              tag: e.tag,
+            }))
+          );
           const nextNum =
             loadedMatches.length > 0
               ? Math.max(...loadedMatches.map((m) => m.matchNumber)) + 1
@@ -168,13 +175,20 @@ export function AdminTournamentControls({
   }, [ffElimPt, ffPlacements, defaultFfScoring.tieBreakers]);
 
   const computedStandings = useMemo(() => {
-    const entries = buildEntriesFromMatches(matches, activeScoring);
+    const entries = buildEntriesFromMatches(matches, activeScoring, registeredTeams);
     return computeLeaderboard("freefire", entries, activeScoring);
-  }, [matches, activeScoring]);
+  }, [matches, activeScoring, registeredTeams]);
 
   const knownTeams = useMemo(() => {
     const seen = new Set<string>();
     const names: string[] = [];
+    for (const r of registeredTeams) {
+      const key = r.squadName.trim().toLowerCase();
+      if (key && !seen.has(key)) {
+        seen.add(key);
+        names.push(r.squadName.trim());
+      }
+    }
     for (const m of matches) {
       for (const r of m.results) {
         const key = r.teamName.trim().toLowerCase();
@@ -185,7 +199,7 @@ export function AdminTournamentControls({
       }
     }
     return names;
-  }, [matches]);
+  }, [matches, registeredTeams]);
 
   const savePayload = async (
     payload: Record<string, unknown>,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { deleteRegistration, getAdminPin } from "@/lib/store";
+import { syncFreeFirePointsFromRegistrations } from "@/lib/tournament-state";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,6 +26,12 @@ export async function DELETE(
   const deleted = deleteRegistration(ticketId);
   if (!deleted) {
     return NextResponse.json({ error: "Registration not found." }, { status: 404 });
+  }
+
+  try {
+    syncFreeFirePointsFromRegistrations();
+  } catch {
+    // ignore sync error after delete
   }
 
   return NextResponse.json({ ok: true, deletedTicketId: ticketId.toUpperCase() });
