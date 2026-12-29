@@ -152,19 +152,19 @@ export function Registration() {
     try {
       const payload = !isSquadForm
         ? {
-            game: "bgmi",
-            phone,
-            ign: bgmiIgn,
-            uid: bgmiUid,
-            acceptedRules,
-          }
+          game: "bgmi",
+          phone,
+          ign: bgmiIgn,
+          uid: bgmiUid,
+          acceptedRules,
+        }
         : {
-            game: selectedGame,
-            phone,
-            squadName,
-            players,
-            acceptedRules,
-          };
+          game: selectedGame,
+          phone,
+          squadName,
+          players,
+          acceptedRules,
+        };
 
       const res = await fetch("/api/register", {
         method: "POST",
@@ -219,16 +219,14 @@ export function Registration() {
           rightSlot={
             <div className="flex flex-wrap items-center gap-2.5">
               <span
-                className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-xs font-medium tracking-[0.14em] uppercase ${
-                  isOpen
+                className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-xs font-medium tracking-[0.14em] uppercase ${isOpen
                     ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-300"
                     : "border-white/20 bg-white/[0.06] text-ink-primary"
-                }`}
+                  }`}
               >
                 <span
-                  className={`h-2 w-2 rounded-full ${
-                    isOpen ? "bg-emerald-400" : "bg-ink-muted"
-                  }`}
+                  className={`h-2 w-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-ink-muted"
+                    }`}
                   aria-hidden="true"
                 />
                 {isOpen ? "Registration Open" : "Registration Closed"}
@@ -356,19 +354,17 @@ export function Registration() {
               {/* Clean Student-Facing Ticket Confirmation Banner */}
               {emailStatus && (
                 <div
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 border px-5 py-4 ${
-                    emailStatus.sent && emailStatus.mode === "smtp"
+                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 border px-5 py-4 ${emailStatus.sent && emailStatus.mode === "smtp"
                       ? "border-arena-orange/35 bg-arena-orange/10"
                       : "border-white/15 bg-carbon-950"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-start gap-3">
                     <MailCheck
-                      className={`h-5 w-5 shrink-0 mt-0.5 ${
-                        emailStatus.sent && emailStatus.mode === "smtp"
+                      className={`h-5 w-5 shrink-0 mt-0.5 ${emailStatus.sent && emailStatus.mode === "smtp"
                           ? "text-arena-orange"
                           : "text-emerald-400"
-                      }`}
+                        }`}
                       strokeWidth={1.75}
                     />
                     <div className="space-y-0.5">
@@ -397,11 +393,10 @@ export function Registration() {
                         key={t.ticketId}
                         type="button"
                         onClick={() => setActiveTicket(t)}
-                        className={`px-3 py-1.5 border font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${
-                          isCurrent
+                        className={`px-3 py-1.5 border font-mono text-[11px] uppercase tracking-[0.1em] transition-colors cursor-pointer ${isCurrent
                             ? "border-arena-orange bg-arena-orange text-carbon-950 font-semibold"
                             : "border-white/15 bg-carbon-950 text-ink-secondary hover:text-ink-primary"
-                        }`}
+                          }`}
                       >
                         {t.squadName || t.fullName} · {t.ticketId}
                       </button>
@@ -454,19 +449,17 @@ export function Registration() {
                         setSelectedGame("bgmi");
                         setError("");
                       }}
-                      className={`flex items-center justify-between gap-3 border p-4 text-left transition-colors cursor-pointer ${
-                        selectedGame === "bgmi"
+                      className={`flex items-center justify-between gap-3 border p-4 text-left transition-colors cursor-pointer ${selectedGame === "bgmi"
                           ? "border-arena-orange bg-arena-orange/10"
                           : "border-white/12 bg-carbon-900/60 hover:border-white/25"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <Crosshair
-                          className={`h-5 w-5 ${
-                            selectedGame === "bgmi"
+                          className={`h-5 w-5 ${selectedGame === "bgmi"
                               ? "text-arena-orange"
                               : "text-ink-muted"
-                          }`}
+                            }`}
                           strokeWidth={1.75}
                         />
                         <div>
@@ -479,11 +472,10 @@ export function Registration() {
                         </div>
                       </div>
                       <span
-                        className={`h-4 w-4 border-2 flex items-center justify-center ${
-                          selectedGame === "bgmi"
+                        className={`h-4 w-4 border-2 flex items-center justify-center ${selectedGame === "bgmi"
                             ? "border-arena-orange"
                             : "border-white/25"
-                        }`}
+                          }`}
                       >
                         {selectedGame === "bgmi" && (
                           <span className="h-2 w-2 bg-arena-orange" />
@@ -497,19 +489,17 @@ export function Registration() {
                         setSelectedGame("freefire");
                         setError("");
                       }}
-                      className={`flex items-center justify-between gap-3 border p-4 text-left transition-colors cursor-pointer ${
-                        selectedGame === "freefire"
+                      className={`flex items-center justify-between gap-3 border p-4 text-left transition-colors cursor-pointer ${selectedGame === "freefire"
                           ? "border-[#E03124] bg-[#E03124]/10"
                           : "border-white/12 bg-carbon-900/60 hover:border-white/25"
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <Flame
-                          className={`h-5 w-5 ${
-                            selectedGame === "freefire"
+                          className={`h-5 w-5 ${selectedGame === "freefire"
                               ? "text-[#E03124]"
                               : "text-ink-muted"
-                          }`}
+                            }`}
                           strokeWidth={1.75}
                         />
                         <div>
@@ -522,11 +512,10 @@ export function Registration() {
                         </div>
                       </div>
                       <span
-                        className={`h-4 w-4 border-2 flex items-center justify-center ${
-                          selectedGame === "freefire"
+                        className={`h-4 w-4 border-2 flex items-center justify-center ${selectedGame === "freefire"
                             ? "border-[#E03124]"
                             : "border-white/25"
-                        }`}
+                          }`}
                       >
                         {selectedGame === "freefire" && (
                           <span className="h-2 w-2 bg-[#E03124]" />
@@ -617,7 +606,7 @@ export function Registration() {
                         id="ff-squad-name"
                         type="text"
                         required
-                        placeholder="e.g. Rajkot Strikers"
+                        placeholder="e.g. Ayush Team"
                         value={squadName}
                         onChange={(e) => setSquadName(e.target.value)}
                         className={inputCls}
