@@ -606,7 +606,7 @@ export function Registration() {
                         id="ff-squad-name"
                         type="text"
                         required
-                        placeholder="e.g. Ayush Team"
+                        placeholder="e.g. Team Ayush"
                         value={squadName}
                         onChange={(e) => setSquadName(e.target.value)}
                         className={inputCls}

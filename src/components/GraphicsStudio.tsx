@@ -191,7 +191,7 @@ export function GraphicsStudio({
   const [certTheme, setCertTheme] = useState<CertTheme>("emerald-trophy");
   const [certAward, setCertAward] = useState<string>(AWARD_PRESETS[0]);
   const [certRecipient, setCertRecipient] = useState<string>("Aarav Patel");
-  const [certSquad, setCertSquad] = useState<string>("Ayush Team");
+  const [certSquad, setCertSquad] = useState<string>("Team Ayush");
   const [certGame, setCertGame] = useState<string>("Free Fire (Squad BR)");
   const [certDate, setCertDate] = useState<string>("02 January 2027");
   const [certId, setCertId] = useState<string>("SEN27-CERT-2027");
