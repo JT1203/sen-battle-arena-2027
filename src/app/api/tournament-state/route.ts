@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { findRegistrationById, getAdminPin, verifyTicketCode } from "@/lib/store";
+import { isSupabaseEnabled } from "@/lib/supabase-server";
 import {
   buildEntriesFromMatches,
   getRegisteredFreeFireTeams,
@@ -108,13 +109,31 @@ function sanitizeFreeFireMatches(input: unknown): FreeFireMatchRecord[] {
 }
 
 export async function GET(req: Request) {
-  const state = await readTournamentState();
+  let state: TournamentState;
+  try {
+    state = await readTournamentState();
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Database error while loading tournament state." },
+      { status: 500 }
+    );
+  }
   const url = new URL(req.url);
   const adminPin = req.headers.get("x-admin-pin") ?? "";
   const isAdmin = adminPin === getAdminPin();
 
   // Always merge live Free Fire registrations while preserving manually-published Studio standings
-  const registeredFreeFireTeams = await getRegisteredFreeFireTeams();
+  let registeredFreeFireTeams: { squadName: string; tag?: string }[] = [];
+  try {
+    registeredFreeFireTeams = await getRegisteredFreeFireTeams();
+  } catch (err) {
+    if (isAdmin) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : "Database error while loading registrations." },
+        { status: 500 }
+      );
+    }
+  }
   const activeScoring = state.freefireScoring ?? EVENT_CONFIG.games.freefire.scoring!;
   const hasMatches = (state.freefireMatches?.length ?? 0) > 0;
   const savedFf = state.leaderboard.entries.freefire ?? [];
@@ -139,6 +158,7 @@ export async function GET(req: Request) {
   if (isAdmin) {
     return NextResponse.json({
       isAdmin: true,
+      storageBackend: isSupabaseEnabled() ? "supabase" : "local-ephemeral",
       registeredFreeFireTeams,
       state: {
         ...state,
@@ -204,7 +224,15 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  const current = await readTournamentState();
+  let current: TournamentState;
+  try {
+    current = await readTournamentState();
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Database error while reading tournament state before save." },
+      { status: 500 }
+    );
+  }
   const next: TournamentState = { ...current };
   const nowIso = new Date().toISOString();
 
@@ -290,6 +318,17 @@ export async function PUT(req: Request) {
     };
   }
 
-  const saved = await writeTournamentState(next);
-  return NextResponse.json({ ok: true, state: saved });
+  try {
+    const saved = await writeTournamentState(next);
+    return NextResponse.json({
+      ok: true,
+      storageBackend: isSupabaseEnabled() ? "supabase" : "local-ephemeral",
+      state: saved,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to save tournament state to database." },
+      { status: 500 }
+    );
+  }
 }

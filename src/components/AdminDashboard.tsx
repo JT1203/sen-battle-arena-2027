@@ -87,6 +87,7 @@ export function AdminDashboard() {
 
   const [stats, setStats] = useState<Stats>(EMPTY_STATS);
   const [records, setRecords] = useState<RegistrationRecord[]>([]);
+  const [storageBackend, setStorageBackend] = useState<"supabase" | "local-ephemeral" | null>(null);
 
   const [activeTab, setActiveTab] = useState<DashboardTab>("all");
   const [query, setQuery] = useState("");
@@ -116,6 +117,9 @@ export function AdminDashboard() {
       }
       setStats(data.stats);
       setRecords(data.registrations);
+      setStorageBackend(
+        data.storageBackend === "supabase" ? "supabase" : "local-ephemeral"
+      );
       setAuthenticated(true);
 
       // Keep modal record synced after updates
@@ -568,6 +572,24 @@ export function AdminDashboard() {
                 </button>
               </div>
             </div>
+
+            {/* Storage Connection Status Banner */}
+            {storageBackend === "local-ephemeral" && (
+              <div className="border border-amber-500/50 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 space-y-1">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                  Warning: Temporary Server Storage Active (Supabase Not Connected)
+                </div>
+                <p>
+                  Registrations, check-ins, matches, and announcements are currently saving to temporary container files (<code>data/*.json</code>) and will be wiped on every deploy/restart. Add <code>SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in your hosting environment variables (Wasmer) to persist data permanently in Supabase.
+                </p>
+              </div>
+            )}
+            {storageBackend === "supabase" && (
+              <div className="inline-flex items-center gap-2 border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+                Database: Supabase Connected (Persistent)
+              </div>
+            )}
 
             {/* Stats Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">

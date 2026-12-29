@@ -153,7 +153,7 @@ export async function readTournamentState(): Promise<TournamentState> {
       .maybeSingle();
     if (error) {
       console.error("[supabase] readTournamentState error:", error.message);
-      return getDefaultTournamentState();
+      throw new Error("Database error while loading tournament state.");
     }
     if (!data) {
       return getDefaultTournamentState();

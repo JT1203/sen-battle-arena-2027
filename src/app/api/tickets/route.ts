@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminPin, readRegistrations } from "@/lib/store";
+import { isSupabaseEnabled } from "@/lib/supabase-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +14,15 @@ export async function GET(req: Request) {
     );
   }
 
-  const records = await readRegistrations();
+  let records;
+  try {
+    records = await readRegistrations();
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Database error while loading registrations." },
+      { status: 500 }
+    );
+  }
   const bgmiRecords = records.filter((r) => r.game === "bgmi");
   const ffRecords = records.filter((r) => r.game === "freefire");
   const totalPlayers =
@@ -31,5 +40,9 @@ export async function GET(req: Request) {
     freefireCheckedIn: ffRecords.filter((r) => r.checkedIn).length,
   };
 
-  return NextResponse.json({ stats, registrations: records });
+  return NextResponse.json({
+    stats,
+    registrations: records,
+    storageBackend: isSupabaseEnabled() ? "supabase" : "local-ephemeral",
+  });
 }
