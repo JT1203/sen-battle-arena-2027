@@ -52,9 +52,8 @@ export function Registration() {
   const [bgmiIgn, setBgmiIgn] = useState("");
   const [bgmiUid, setBgmiUid] = useState("");
 
-  // Free Fire Squad fields
+  // Squad fields
   const [squadName, setSquadName] = useState("");
-  const [squadTag, setSquadTag] = useState("");
   const [players, setPlayers] = useState<PlayerDraft[]>([
     EMPTY_PLAYER(),
     EMPTY_PLAYER(),
@@ -109,7 +108,6 @@ export function Registration() {
     setBgmiIgn("");
     setBgmiUid("");
     setSquadName("");
-    setSquadTag("");
     setPlayers([EMPTY_PLAYER(), EMPTY_PLAYER(), EMPTY_PLAYER(), EMPTY_PLAYER()]);
     setAcceptedRules(false);
     setError("");
@@ -164,7 +162,6 @@ export function Registration() {
             game: selectedGame,
             phone,
             squadName,
-            squadTag,
             players,
             acceptedRules,
           };
@@ -612,36 +609,19 @@ export function Registration() {
                       03 · {selectedGame === "freefire" ? "Free Fire" : "BGMI"} Squad Info &amp; 4-Player Roster
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div className="sm:col-span-2">
-                        <label htmlFor="ff-squad-name" className={labelCls}>
-                          Squad Name *
-                        </label>
-                        <input
-                          id="ff-squad-name"
-                          type="text"
-                          required
-                          placeholder="e.g. Rajkot Strikers"
-                          value={squadName}
-                          onChange={(e) => setSquadName(e.target.value)}
-                          className={inputCls}
-                        />
-                      </div>
-
-                      <div>
-                        <label htmlFor="ff-squad-tag" className={labelCls}>
-                          Squad Tag (Optional)
-                        </label>
-                        <input
-                          id="ff-squad-tag"
-                          type="text"
-                          maxLength={6}
-                          placeholder="e.g. RKT"
-                          value={squadTag}
-                          onChange={(e) => setSquadTag(e.target.value.toUpperCase())}
-                          className={`${inputCls} font-mono uppercase`}
-                        />
-                      </div>
+                    <div>
+                      <label htmlFor="ff-squad-name" className={labelCls}>
+                        Squad Name *
+                      </label>
+                      <input
+                        id="ff-squad-name"
+                        type="text"
+                        required
+                        placeholder="e.g. Rajkot Strikers"
+                        value={squadName}
+                        onChange={(e) => setSquadName(e.target.value)}
+                        className={inputCls}
+                      />
                     </div>
 
                     {/* 4 Active Squad Players */}
