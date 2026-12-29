@@ -22,7 +22,7 @@ import {
 import { SectionHeader } from "@/components/SectionHeader";
 
 type StudioTab = "certificate" | "point-table" | "tdm-poster";
-type CertTheme = "obsidian" | "crimson" | "gold" | "teal" | "burgundy" | "formal";
+type CertTheme = "emerald-trophy" | "obsidian" | "crimson" | "gold" | "teal" | "burgundy" | "formal";
 type TableTheme = "blue" | "white" | "carbon" | "crimson" | "royal" | "amber";
 
 interface TableRowDraft {
@@ -112,6 +112,27 @@ function drawLogoBadge(
   ctx.restore();
 }
 
+function drawTrackedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  y: number,
+  spacing: number
+) {
+  if (!text) return;
+  const chars = Array.from(text);
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const totalWidth = widths.reduce((sum, w) => sum + w, 0) + spacing * Math.max(0, chars.length - 1);
+  let cursorX = centerX - totalWidth / 2;
+  const prevAlign = ctx.textAlign;
+  ctx.textAlign = "left";
+  for (let i = 0; i < chars.length; i++) {
+    ctx.fillText(chars[i], cursorX, y);
+    cursorX += widths[i] + spacing;
+  }
+  ctx.textAlign = prevAlign;
+}
+
 function downloadCanvas(canvas: HTMLCanvasElement, fileName: string) {
   const link = document.createElement("a");
   link.download = fileName;
@@ -139,14 +160,20 @@ export function GraphicsStudio({
   const [studioStatus, setStudioStatus] = useState<{ kind: "ok" | "err"; msg: string } | null>(null);
   const autoSyncedRef = useRef(false);
 
-  // Load official uploaded college logo + trigger re-render once self-hosted fonts finish loading
+  // Load official uploaded college logo + emerald crystal trophy backdrop + trigger re-render once self-hosted fonts finish loading
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
+  const [emeraldTrophyImg, setEmeraldTrophyImg] = useState<HTMLImageElement | null>(null);
   const [fontsLoaded, setFontsLoaded] = useState(false);
   useEffect(() => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => setLogoImg(img);
     img.src = "/images/sen-college-logo.png";
+
+    const trophyBg = new Image();
+    trophyBg.crossOrigin = "anonymous";
+    trophyBg.onload = () => setEmeraldTrophyImg(trophyBg);
+    trophyBg.src = "/images/cert-trophy-emerald.jpg";
 
     if (typeof document !== "undefined" && document.fonts?.ready) {
       document.fonts.ready.then(() => setFontsLoaded(true));
@@ -161,7 +188,7 @@ export function GraphicsStudio({
   void fontsLoaded;
 
   // Certificate state
-  const [certTheme, setCertTheme] = useState<CertTheme>("obsidian");
+  const [certTheme, setCertTheme] = useState<CertTheme>("emerald-trophy");
   const [certAward, setCertAward] = useState<string>(AWARD_PRESETS[0]);
   const [certRecipient, setCertRecipient] = useState<string>("Aarav Patel");
   const [certSquad, setCertSquad] = useState<string>("Rajkot Strikers");
@@ -189,12 +216,159 @@ export function GraphicsStudio({
   const tableCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const tdmCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // --- Draw Certificate (1920x1357 A4 landscape) ---
+  // --- Draw Certificate (Emerald Trophy: 1920x1080 16:9 | Classic Themes: 1920x1357 A4 landscape) ---
   const renderCertificate = useCallback(() => {
     const canvas = certCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
+    const displayFont = getFontStack("--font-barlow-condensed", "Impact, sans-serif");
+    const sansFont = getFontStack("--font-space-grotesk", "system-ui, sans-serif");
+    const monoFont = getFontStack("--font-jetbrains-mono", "ui-monospace, monospace");
+
+    if (certTheme === "emerald-trophy") {
+      const W = 1920;
+      const H = 1080;
+      canvas.width = W;
+      canvas.height = H;
+
+      // Fallback smooth emerald studio backdrop while JPG loads
+      const bgGrad = ctx.createRadialGradient(860, 120, 80, 1180, 540, 1380);
+      bgGrad.addColorStop(0, "#0A6A4B");
+      bgGrad.addColorStop(0.45, "#053324");
+      bgGrad.addColorStop(1, "#010C08");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      if (emeraldTrophyImg && emeraldTrophyImg.complete && emeraldTrophyImg.naturalWidth > 0) {
+        const sc = Math.max(W / emeraldTrophyImg.naturalWidth, H / emeraldTrophyImg.naturalHeight);
+        const dw = emeraldTrophyImg.naturalWidth * sc;
+        const dh = emeraldTrophyImg.naturalHeight * sc;
+        ctx.drawImage(emeraldTrophyImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      }
+
+      // Soft dark emerald radial readability vignette behind right text zone
+      const textShade = ctx.createRadialGradient(1290, 540, 80, 1290, 540, 690);
+      textShade.addColorStop(0, "rgba(1, 22, 15, 0.24)");
+      textShade.addColorStop(1, "rgba(1, 12, 8, 0.0)");
+      ctx.fillStyle = textShade;
+      ctx.fillRect(620, 0, W - 620, H);
+
+      // Subtle official SEN college badge top-right
+      if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+        drawLogoBadge(ctx, logoImg, W - 96, 92, 84, "rgba(130, 232, 192, 0.65)");
+      }
+
+      const CX = 1288;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+
+      const isMvp = certAward.toUpperCase().includes("MVP");
+      const isChamp = certAward.toUpperCase().includes("1ST");
+      const isRunner = certAward.toUpperCase().includes("2ND");
+      const isThird = certAward.toUpperCase().includes("3RD");
+      const gameShort = certGame.toUpperCase().includes("BGMI") ? "BGMI" : "Free Fire";
+
+      const awardLine = isMvp
+        ? `MVP — ${gameShort}`
+        : isChamp
+        ? `Champion — ${gameShort}`
+        : isRunner
+        ? `Runner-Up — ${gameShort}`
+        : isThird
+        ? `2nd Runner-Up — ${gameShort}`
+        : `Participant — ${gameShort}`;
+
+      const subBadge = isMvp
+        ? "Certificate Of Excellence"
+        : isChamp || isRunner || isThird
+        ? "Certificate Of Excellence"
+        : "SEN Battle Arena 2027";
+
+      const citation = isMvp
+        ? "For Achieving MVP In The Tournament"
+        : isChamp
+        ? "For Winning 1st Place In SEN Battle Arena 2027"
+        : isRunner
+        ? "For Securing 2nd Place In SEN Battle Arena 2027"
+        : isThird
+        ? "For Securing 3rd Place In SEN Battle Arena 2027"
+        : "For Participating In SEN Battle Arena 2027";
+
+      // Main Stacked Headline ("Certificate / Of Achievement")
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 94px ${sansFont}`;
+      ctx.fillText("Certificate", CX, 224);
+      ctx.font = `700 88px ${sansFont}`;
+      ctx.fillText("Of Achievement", CX, 314);
+      ctx.restore();
+
+      // Proudly presented to
+      ctx.fillStyle = "#E6F4EE";
+      ctx.font = `400 30px ${sansFont}`;
+      ctx.fillText("Proudly presented to", CX, 376);
+
+      // Award + Game Line
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 44px ${sansFont}`;
+      drawTrackedText(ctx, awardLine, CX, 488, 2.2);
+
+      // Tracked Subtitle
+      ctx.fillStyle = "#C3ECDB";
+      ctx.font = `700 24px ${sansFont}`;
+      drawTrackedText(ctx, subBadge, CX, 558, 6.2);
+
+      // Recipient / Player Name (auto-scales smoothly for long names)
+      const recipient = (certRecipient || "Player Name").trim();
+      let recSize = 90;
+      ctx.font = `700 ${recSize}px ${sansFont}`;
+      while (recSize > 52 && ctx.measureText(recipient).width > 980) {
+        recSize -= 4;
+        ctx.font = `700 ${recSize}px ${sansFont}`;
+      }
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.32)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 5;
+      ctx.fillStyle = "#FFFFFF";
+      drawTrackedText(ctx, recipient, CX, 682, recSize > 74 ? 2.5 : 1.2);
+      ctx.restore();
+
+      // Optional Squad line (kept clean & understated)
+      const hasSquad = certSquad.trim().length > 0;
+      if (hasSquad) {
+        ctx.fillStyle = "#95E4C5";
+        ctx.font = `600 23px ${monoFont}`;
+        drawTrackedText(ctx, `SQUAD: ${certSquad.trim().toUpperCase()}`, CX, 730, 2.4);
+      }
+
+      // Citation line
+      ctx.fillStyle = "#EEF8F3";
+      ctx.font = `600 27px ${sansFont}`;
+      drawTrackedText(ctx, citation, CX, hasSquad ? 792 : 768, 0.8);
+
+      // Date Block (no event time, no signature!)
+      const dateLabelY = hasSquad ? 876 : 860;
+      ctx.fillStyle = "#BBEAD7";
+      ctx.font = `700 19px ${sansFont}`;
+      drawTrackedText(ctx, "DATE", CX, dateLabelY, 6.5);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 33px ${sansFont}`;
+      ctx.fillText((certDate || "02 January 2027").trim(), CX, dateLabelY + 46);
+
+      // Subtle official ID & org footer bottom-right
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(187, 234, 215, 0.52)";
+      ctx.font = `500 15px ${monoFont}`;
+      ctx.fillText(`SARVODAYA GROUP OF COLLEGE, RAJKOT   •   ${certId}`, W - 52, H - 36);
+      return;
+    }
 
     const W = 1920;
     const H = 1357;
@@ -202,7 +376,7 @@ export function GraphicsStudio({
     canvas.height = H;
 
     const isFormal = certTheme === "formal";
-    const themeMap: Record<CertTheme, { bg1: string; bg2: string; accent: string; gold: string; ink: string; sub: string }> = {
+    const themeMap: Record<Exclude<CertTheme, "emerald-trophy">, { bg1: string; bg2: string; accent: string; gold: string; ink: string; sub: string }> = {
       obsidian: { bg1: "#0A0B0F", bg2: "#141720", accent: "#FF5A1F", gold: "#F5B041", ink: "#F4F5F7", sub: "#A9B0BC" },
       crimson: { bg1: "#140708", bg2: "#260A0B", accent: "#E03124", gold: "#F5B041", ink: "#F4F5F7", sub: "#D0B4B4" },
       gold: { bg1: "#141006", bg2: "#291E08", accent: "#D4A024", gold: "#F7D372", ink: "#FFF9EA", sub: "#CFC2A1" },
@@ -290,9 +464,7 @@ export function GraphicsStudio({
     ctx.font = "700 22px ui-monospace, SFMono-Regular, monospace";
     ctx.fillText("SEN BATTLE ARENA 2027  •  OFFICIAL ESPORTS CHAMPIONSHIP", W / 2, 382);
 
-    const displayFont = getFontStack("--font-barlow-condensed", "Impact, sans-serif");
-    const sansFont = getFontStack("--font-space-grotesk", "system-ui, sans-serif");
-    const monoFont = getFontStack("--font-jetbrains-mono", "ui-monospace, monospace");
+    // Classic certificate font stacks already initialized at top of renderCertificate
 
     // Certificate main title (matches Vinci-Suite: MVP -> Certificate of Excellence)
     const isMvp = certAward.toUpperCase().includes("MVP");
@@ -404,6 +576,7 @@ export function GraphicsStudio({
     certDate,
     certId,
     logoImg,
+    emeraldTrophyImg,
   ]);
 
   // --- Draw Free Fire Point Table Poster (1600x1080) ---
@@ -990,6 +1163,18 @@ export function GraphicsStudio({
 
                 <div>
                   <span className={labelCls}>Template Theme</span>
+                  <button
+                    type="button"
+                    onClick={() => setCertTheme("emerald-trophy")}
+                    className={`mb-2 w-full border py-2.5 px-3 font-mono text-[10.5px] uppercase tracking-[0.14em] flex items-center justify-between cursor-pointer ${
+                      certTheme === "emerald-trophy"
+                        ? "border-emerald-400 bg-emerald-500/20 text-emerald-200 font-semibold"
+                        : "border-white/15 bg-carbon-900 text-ink-secondary hover:border-emerald-400/50"
+                    }`}
+                  >
+                    <span>Emerald Trophy (16:9 HD)</span>
+                    <span className="text-[9px] text-emerald-300">NEW</span>
+                  </button>
                   <div className="grid grid-cols-3 gap-2">
                     {(
                       [
@@ -1461,7 +1646,9 @@ export function GraphicsStudio({
               </span>
               <span className="font-mono text-[10px] uppercase text-emerald-400">
                 {tab === "certificate"
-                  ? "1920 × 1357 PNG"
+                  ? certTheme === "emerald-trophy"
+                    ? "1920 × 1080 PNG"
+                    : "1920 × 1357 PNG"
                   : tab === "point-table"
                   ? "1600 × 1080 PNG"
                   : "1440 × 1440 PNG"}
