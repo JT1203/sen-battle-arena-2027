@@ -191,7 +191,7 @@ export function GraphicsStudio({
   const [certTheme, setCertTheme] = useState<CertTheme>("emerald-trophy");
   const [certAward, setCertAward] = useState<string>(AWARD_PRESETS[0]);
   const [certRecipient, setCertRecipient] = useState<string>("Aarav Patel");
-  const [certSquad, setCertSquad] = useState<string>("Team Ayush");
+  const [certSquad, setCertSquad] = useState<string>("Team Jigar");
   const [certGame, setCertGame] = useState<string>("Free Fire (Squad BR)");
   const [certDate, setCertDate] = useState<string>("02 January 2027");
   const [certId, setCertId] = useState<string>("SEN27-CERT-2027");
@@ -273,28 +273,28 @@ export function GraphicsStudio({
       const awardLine = isMvp
         ? `MVP — ${gameShort}`
         : isChamp
-        ? `Champion — ${gameShort}`
-        : isRunner
-        ? `Runner-Up — ${gameShort}`
-        : isThird
-        ? `2nd Runner-Up — ${gameShort}`
-        : `Participant — ${gameShort}`;
+          ? `Champion — ${gameShort}`
+          : isRunner
+            ? `Runner-Up — ${gameShort}`
+            : isThird
+              ? `2nd Runner-Up — ${gameShort}`
+              : `Participant — ${gameShort}`;
 
       const subBadge = isMvp
         ? "Certificate Of Excellence"
         : isChamp || isRunner || isThird
-        ? "Certificate Of Excellence"
-        : "SEN Battle Arena 2027";
+          ? "Certificate Of Excellence"
+          : "SEN Battle Arena 2027";
 
       const citation = isMvp
         ? "For Achieving MVP In The Tournament"
         : isChamp
-        ? "For Winning 1st Place In SEN Battle Arena 2027"
-        : isRunner
-        ? "For Securing 2nd Place In SEN Battle Arena 2027"
-        : isThird
-        ? "For Securing 3rd Place In SEN Battle Arena 2027"
-        : "For Participating In SEN Battle Arena 2027";
+          ? "For Winning 1st Place In SEN Battle Arena 2027"
+          : isRunner
+            ? "For Securing 2nd Place In SEN Battle Arena 2027"
+            : isThird
+              ? "For Securing 3rd Place In SEN Battle Arena 2027"
+              : "For Participating In SEN Battle Arena 2027";
 
       // Main Stacked Headline ("Certificate / Of Achievement")
       ctx.save();
@@ -1108,569 +1108,563 @@ export function GraphicsStudio({
         />
       )}
 
-        {/* Studio Mode Tabs */}
-        <div
-          role="tablist"
-          aria-label="Graphics Studio tools"
-          className="grid grid-cols-1 sm:grid-cols-3 border border-white/12 bg-carbon-950 mb-8"
-        >
-          {[
-            { id: "certificate" as const, label: "Certificate Maker", icon: Award },
-            { id: "point-table" as const, label: "Free Fire Point Table", icon: Table2 },
-            { id: "tdm-poster" as const, label: "BGMI TDM Poster", icon: Trophy },
-          ].map((t) => {
-            const Icon = t.icon;
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(t.id)}
-                className={`flex items-center justify-center gap-2.5 py-4 px-4 font-display text-xl font-bold uppercase tracking-[0.04em] border-b-2 transition-colors cursor-pointer ${
-                  active
-                    ? "border-arena-orange bg-carbon-900 text-ink-primary"
-                    : "border-transparent text-ink-muted hover:text-ink-secondary"
+      {/* Studio Mode Tabs */}
+      <div
+        role="tablist"
+        aria-label="Graphics Studio tools"
+        className="grid grid-cols-1 sm:grid-cols-3 border border-white/12 bg-carbon-950 mb-8"
+      >
+        {[
+          { id: "certificate" as const, label: "Certificate Maker", icon: Award },
+          { id: "point-table" as const, label: "Free Fire Point Table", icon: Table2 },
+          { id: "tdm-poster" as const, label: "BGMI TDM Poster", icon: Trophy },
+        ].map((t) => {
+          const Icon = t.icon;
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(t.id)}
+              className={`flex items-center justify-center gap-2.5 py-4 px-4 font-display text-xl font-bold uppercase tracking-[0.04em] border-b-2 transition-colors cursor-pointer ${active
+                  ? "border-arena-orange bg-carbon-900 text-ink-primary"
+                  : "border-transparent text-ink-muted hover:text-ink-secondary"
                 }`}
-              >
-                <Icon className={`h-4 w-4 ${active ? "text-arena-orange" : ""}`} strokeWidth={1.85} />
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
+            >
+              <Icon className={`h-4 w-4 ${active ? "text-arena-orange" : ""}`} strokeWidth={1.85} />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT: Live Controls */}
-          <div className="lg:col-span-5 border border-white/12 bg-carbon-950 p-5 sm:p-6 space-y-4 cut-tr">
-            {tab === "certificate" && (
-              <>
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Certificate Details
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setCertId(genCertId())}
-                    className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-ink-secondary hover:text-arena-orange cursor-pointer"
-                  >
-                    <RefreshCw className="h-3 w-3" />
-                    New ID
-                  </button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT: Live Controls */}
+        <div className="lg:col-span-5 border border-white/12 bg-carbon-950 p-5 sm:p-6 space-y-4 cut-tr">
+          {tab === "certificate" && (
+            <>
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Certificate Details
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setCertId(genCertId())}
+                  className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-ink-secondary hover:text-arena-orange cursor-pointer"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  New ID
+                </button>
+              </div>
 
-                <div>
-                  <span className={labelCls}>Template Theme</span>
-                  <button
-                    type="button"
-                    onClick={() => setCertTheme("emerald-trophy")}
-                    className={`mb-2 w-full border py-2.5 px-3 font-mono text-[10.5px] uppercase tracking-[0.14em] flex items-center justify-between cursor-pointer ${
-                      certTheme === "emerald-trophy"
-                        ? "border-emerald-400 bg-emerald-500/20 text-emerald-200 font-semibold"
-                        : "border-white/15 bg-carbon-900 text-ink-secondary hover:border-emerald-400/50"
+              <div>
+                <span className={labelCls}>Template Theme</span>
+                <button
+                  type="button"
+                  onClick={() => setCertTheme("emerald-trophy")}
+                  className={`mb-2 w-full border py-2.5 px-3 font-mono text-[10.5px] uppercase tracking-[0.14em] flex items-center justify-between cursor-pointer ${certTheme === "emerald-trophy"
+                      ? "border-emerald-400 bg-emerald-500/20 text-emerald-200 font-semibold"
+                      : "border-white/15 bg-carbon-900 text-ink-secondary hover:border-emerald-400/50"
                     }`}
-                  >
-                    <span>Emerald Trophy (16:9 HD)</span>
-                    <span className="text-[9px] text-emerald-300">NEW</span>
-                  </button>
-                  <div className="grid grid-cols-3 gap-2">
-                    {(
-                      [
-                        { id: "obsidian", label: "Obsidian Gold" },
-                        { id: "crimson", label: "Crimson Edge" },
-                        { id: "gold", label: "Golden Legacy" },
-                        { id: "teal", label: "Elegant Teal" },
-                        { id: "burgundy", label: "Burgundy" },
-                        { id: "formal", label: "Ivory Crest" },
-                      ] as const
-                    ).map((th) => (
-                      <button
-                        key={th.id}
-                        type="button"
-                        onClick={() => setCertTheme(th.id)}
-                        className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${
-                          certTheme === th.id
-                            ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
-                            : "border-white/12 bg-carbon-900 text-ink-secondary hover:border-white/25"
-                        }`}
-                      >
-                        {th.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="cert-award" className={labelCls}>
-                    Award Title
-                  </label>
-                  <select
-                    id="cert-award"
-                    value={certAward}
-                    onChange={(e) => setCertAward(e.target.value)}
-                    className={inputCls}
-                  >
-                    {AWARD_PRESETS.map((a) => (
-                      <option key={a} value={a}>
-                        {a}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="cert-recipient" className={labelCls}>
-                    Recipient / Player Name
-                  </label>
-                  <input
-                    id="cert-recipient"
-                    type="text"
-                    value={certRecipient}
-                    onChange={(e) => setCertRecipient(e.target.value)}
-                    placeholder="Enter player full name"
-                    className={inputCls}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="cert-squad" className={labelCls}>
-                      Squad Name (Optional)
-                    </label>
-                    <input
-                      id="cert-squad"
-                      type="text"
-                      value={certSquad}
-                      onChange={(e) => setCertSquad(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="cert-game" className={labelCls}>
-                      Game Title
-                    </label>
-                    <select
-                      id="cert-game"
-                      value={certGame}
-                      onChange={(e) => setCertGame(e.target.value)}
-                      className={inputCls}
-                    >
-                      <option value="Free Fire (Squad BR)">Free Fire (Squad BR)</option>
-                      <option value="BGMI (4v4 TDM)">BGMI (4v4 TDM)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="cert-date" className={labelCls}>
-                      Event Date
-                    </label>
-                    <input
-                      id="cert-date"
-                      type="text"
-                      value={certDate}
-                      onChange={(e) => setCertDate(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="cert-id" className={labelCls}>
-                      Certificate ID
-                    </label>
-                    <input
-                      id="cert-id"
-                      type="text"
-                      value={certId}
-                      onChange={(e) => setCertId(e.target.value)}
-                      className={`${inputCls} font-mono uppercase`}
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-
-            {tab === "point-table" && (
-              <>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                  <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
-                    Point Table Controls (Free Fire)
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={syncing}
-                      onClick={() => void syncFromLiveStandings()}
-                      className="inline-flex items-center gap-1 border border-white/15 bg-carbon-900 px-2.5 py-1 font-mono text-[10px] uppercase text-ink-secondary hover:border-arena-orange hover:text-ink-primary disabled:opacity-60 cursor-pointer"
-                    >
-                      <RefreshCw className={`h-3 w-3 ${syncing ? "animate-spin" : ""}`} />
-                      {syncing ? "Syncing..." : "Sync Live"}
-                    </button>
-                    {embedded && (
-                      <button
-                        type="button"
-                        disabled={publishing}
-                        onClick={() => void publishPointTableToSite()}
-                        className="inline-flex items-center gap-1 bg-emerald-500 px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-carbon-950 hover:bg-emerald-400 disabled:opacity-60 cursor-pointer"
-                      >
-                        <Globe className="h-3 w-3" />
-                        {publishing ? "Publishing..." : "Publish to Site"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {studioStatus && (
-                  <div
-                    className={`border px-3 py-2 text-xs ${
-                      studioStatus.kind === "ok"
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-                        : "border-rose-500/40 bg-rose-500/10 text-rose-200"
-                    }`}
-                  >
-                    {studioStatus.msg}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-3 gap-3">
-                  <div>
-                    <label htmlFor="pt-heading" className={labelCls}>
-                      Heading
-                    </label>
-                    <input
-                      id="pt-heading"
-                      type="text"
-                      value={tableHeading}
-                      onChange={(e) => setTableHeading(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="pt-stage" className={labelCls}>
-                      Stage Label
-                    </label>
-                    <input
-                      id="pt-stage"
-                      type="text"
-                      value={tableStage}
-                      onChange={(e) => setTableStage(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="pt-matches" className={labelCls}>
-                      Total Matches
-                    </label>
-                    <input
-                      id="pt-matches"
-                      type="number"
-                      min={0}
-                      value={tableMatchCount}
-                      onChange={(e) => setTableMatchCount(Math.max(0, Number(e.target.value) || 0))}
-                      className={`${inputCls} font-mono text-center`}
-                    />
-                  </div>
-                </div>
-
+                >
+                  <span>Emerald Trophy (16:9 HD)</span>
+                  <span className="text-[9px] text-emerald-300">NEW</span>
+                </button>
                 <div className="grid grid-cols-3 gap-2">
                   {(
                     [
-                      { id: "blue", label: "Blue Studio" },
-                      { id: "white", label: "White Studio" },
-                      { id: "carbon", label: "Carbon" },
-                      { id: "crimson", label: "Crimson" },
-                      { id: "royal", label: "Royal Purple" },
-                      { id: "amber", label: "Amber Gold" },
+                      { id: "obsidian", label: "Obsidian Gold" },
+                      { id: "crimson", label: "Crimson Edge" },
+                      { id: "gold", label: "Golden Legacy" },
+                      { id: "teal", label: "Elegant Teal" },
+                      { id: "burgundy", label: "Burgundy" },
+                      { id: "formal", label: "Ivory Crest" },
                     ] as const
                   ).map((th) => (
                     <button
                       key={th.id}
                       type="button"
-                      onClick={() => setTableTheme(th.id)}
-                      className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${
-                        tableTheme === th.id
+                      onClick={() => setCertTheme(th.id)}
+                      className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${certTheme === th.id
                           ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
-                          : "border-white/12 bg-carbon-900 text-ink-secondary"
-                      }`}
+                          : "border-white/12 bg-carbon-900 text-ink-secondary hover:border-white/25"
+                        }`}
                     >
                       {th.label}
                     </button>
                   ))}
                 </div>
+              </div>
 
-                <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
-                  {tableRows.map((row) => (
-                    <div
-                      key={row.id}
-                      className="grid grid-cols-12 gap-1.5 items-center border border-white/10 bg-carbon-900/60 p-2"
-                    >
-                      <input
-                        type="text"
-                        aria-label="Team name"
-                        value={row.squadName}
-                        onChange={(e) =>
-                          setTableRows((prev) =>
-                            prev.map((r) => (r.id === row.id ? { ...r, squadName: e.target.value } : r))
-                          )
-                        }
-                        className="col-span-4 border border-white/10 bg-carbon-950 px-2 py-1 text-xs text-ink-primary"
-                      />
-                      <input
-                        type="number"
-                        aria-label="Matches played"
-                        title="Matches (M)"
-                        value={row.matches}
-                        onChange={(e) =>
-                          setTableRows((prev) =>
-                            prev.map((r) => (r.id === row.id ? { ...r, matches: Math.max(0, Number(e.target.value) || 0) } : r))
-                          )
-                        }
-                        className="col-span-1 border border-white/10 bg-carbon-950 px-1 py-1 text-xs font-mono text-ink-primary text-center"
-                      />
-                      <input
-                        type="number"
-                        aria-label="Placement Points"
-                        title="Placement Pts (PP)"
-                        value={row.placePts}
-                        onChange={(e) =>
-                          setTableRows((prev) =>
-                            prev.map((r) => (r.id === row.id ? { ...r, placePts: Number(e.target.value) || 0 } : r))
-                          )
-                        }
-                        className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
-                      />
-                      <input
-                        type="number"
-                        aria-label="Kill Points"
-                        title="Kill Pts (KP)"
-                        value={row.kills}
-                        onChange={(e) =>
-                          setTableRows((prev) =>
-                            prev.map((r) => (r.id === row.id ? { ...r, kills: Number(e.target.value) || 0 } : r))
-                          )
-                        }
-                        className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
-                      />
-                      <input
-                        type="number"
-                        aria-label="Booyahs"
-                        title="Booyahs (B)"
-                        value={row.wins}
-                        onChange={(e) =>
-                          setTableRows((prev) =>
-                            prev.map((r) => (r.id === row.id ? { ...r, wins: Number(e.target.value) || 0 } : r))
-                          )
-                        }
-                        className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Remove row"
-                        onClick={() => setTableRows((prev) => prev.filter((r) => r.id !== row.id))}
-                        className="col-span-1 flex justify-center text-ink-muted hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+              <div>
+                <label htmlFor="cert-award" className={labelCls}>
+                  Award Title
+                </label>
+                <select
+                  id="cert-award"
+                  value={certAward}
+                  onChange={(e) => setCertAward(e.target.value)}
+                  className={inputCls}
+                >
+                  {AWARD_PRESETS.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
                   ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="cert-recipient" className={labelCls}>
+                  Recipient / Player Name
+                </label>
+                <input
+                  id="cert-recipient"
+                  type="text"
+                  value={certRecipient}
+                  onChange={(e) => setCertRecipient(e.target.value)}
+                  placeholder="Enter player full name"
+                  className={inputCls}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="cert-squad" className={labelCls}>
+                    Squad Name (Optional)
+                  </label>
+                  <input
+                    id="cert-squad"
+                    type="text"
+                    value={certSquad}
+                    onChange={(e) => setCertSquad(e.target.value)}
+                    className={inputCls}
+                  />
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono text-ink-muted">
-                  <span>Cols: Team · M · PP · KP · B</span>
+                <div>
+                  <label htmlFor="cert-game" className={labelCls}>
+                    Game Title
+                  </label>
+                  <select
+                    id="cert-game"
+                    value={certGame}
+                    onChange={(e) => setCertGame(e.target.value)}
+                    className={inputCls}
+                  >
+                    <option value="Free Fire (Squad BR)">Free Fire (Squad BR)</option>
+                    <option value="BGMI (4v4 TDM)">BGMI (4v4 TDM)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="cert-date" className={labelCls}>
+                    Event Date
+                  </label>
+                  <input
+                    id="cert-date"
+                    type="text"
+                    value={certDate}
+                    onChange={(e) => setCertDate(e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cert-id" className={labelCls}>
+                    Certificate ID
+                  </label>
+                  <input
+                    id="cert-id"
+                    type="text"
+                    value={certId}
+                    onChange={(e) => setCertId(e.target.value)}
+                    className={`${inputCls} font-mono uppercase`}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {tab === "point-table" && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
+                  Point Table Controls (Free Fire)
+                </div>
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() =>
-                      setTableRows((prev) => [
-                        ...prev,
-                        {
-                          id: `r-${Date.now()}`,
-                          squadName: `Squad ${prev.length + 1}`,
-                          matches: 1,
-                          wins: 0,
-                          placePts: 0,
-                          kills: 0,
-                          penalties: 0,
-                        },
-                      ])
-                    }
-                    className="inline-flex items-center gap-1 border border-white/15 px-2.5 py-1 text-ink-primary hover:border-arena-orange cursor-pointer"
+                    disabled={syncing}
+                    onClick={() => void syncFromLiveStandings()}
+                    className="inline-flex items-center gap-1 border border-white/15 bg-carbon-900 px-2.5 py-1 font-mono text-[10px] uppercase text-ink-secondary hover:border-arena-orange hover:text-ink-primary disabled:opacity-60 cursor-pointer"
                   >
-                    <Plus className="h-3 w-3 text-arena-orange" />
-                    Add Row
+                    <RefreshCw className={`h-3 w-3 ${syncing ? "animate-spin" : ""}`} />
+                    {syncing ? "Syncing..." : "Sync Live"}
                   </button>
-                </div>
-              </>
-            )}
-
-            {tab === "tdm-poster" && (
-              <>
-                <div className="border-b border-white/10 pb-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
-                  BGMI 4v4 TDM Poster (No BR Scoring)
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {(
-                    [
-                      { id: "winner", label: "Winner Poster" },
-                      { id: "versus", label: "VS Match Card" },
-                    ] as const
-                  ).map((m) => (
+                  {embedded && (
                     <button
-                      key={m.id}
                       type="button"
-                      onClick={() => setTdmMode(m.id)}
-                      className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${
-                        tdmMode === m.id
-                          ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
-                          : "border-white/12 bg-carbon-900 text-ink-secondary"
-                      }`}
+                      disabled={publishing}
+                      onClick={() => void publishPointTableToSite()}
+                      className="inline-flex items-center gap-1 bg-emerald-500 px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-carbon-950 hover:bg-emerald-400 disabled:opacity-60 cursor-pointer"
                     >
-                      {m.label}
+                      <Globe className="h-3 w-3" />
+                      {publishing ? "Publishing..." : "Publish to Site"}
                     </button>
-                  ))}
+                  )}
                 </div>
+              </div>
 
+              {studioStatus && (
+                <div
+                  className={`border px-3 py-2 text-xs ${studioStatus.kind === "ok"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+                      : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                    }`}
+                >
+                  {studioStatus.msg}
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="tdm-stage" className={labelCls}>
-                    Stage / Round
+                  <label htmlFor="pt-heading" className={labelCls}>
+                    Heading
                   </label>
                   <input
-                    id="tdm-stage"
+                    id="pt-heading"
                     type="text"
-                    value={tdmStage}
-                    onChange={(e) => setTdmStage(e.target.value)}
+                    value={tableHeading}
+                    onChange={(e) => setTableHeading(e.target.value)}
                     className={inputCls}
                   />
                 </div>
-
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2">
-                    <label htmlFor="tdm-a" className={labelCls}>
-                      Team A {tdmMode === "winner" ? "(Winner)" : ""}
-                    </label>
-                    <input
-                      id="tdm-a"
-                      type="text"
-                      value={tdmTeamA}
-                      onChange={(e) => setTdmTeamA(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="tdm-sa" className={labelCls}>
-                      Kills
-                    </label>
-                    <input
-                      id="tdm-sa"
-                      type="number"
-                      min={0}
-                      value={tdmScoreA}
-                      onChange={(e) => setTdmScoreA(Number(e.target.value) || 0)}
-                      className={`${inputCls} font-mono`}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-2">
-                    <label htmlFor="tdm-b" className={labelCls}>
-                      Team B (Opponent)
-                    </label>
-                    <input
-                      id="tdm-b"
-                      type="text"
-                      value={tdmTeamB}
-                      onChange={(e) => setTdmTeamB(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="tdm-sb" className={labelCls}>
-                      Kills
-                    </label>
-                    <input
-                      id="tdm-sb"
-                      type="number"
-                      min={0}
-                      value={tdmScoreB}
-                      onChange={(e) => setTdmScoreB(Number(e.target.value) || 0)}
-                      className={`${inputCls} font-mono`}
-                    />
-                  </div>
-                </div>
-
                 <div>
-                  <label htmlFor="tdm-mvp" className={labelCls}>
-                    MVP IGN (Optional)
+                  <label htmlFor="pt-stage" className={labelCls}>
+                    Stage Label
                   </label>
                   <input
-                    id="tdm-mvp"
+                    id="pt-stage"
                     type="text"
-                    value={tdmMvp}
-                    onChange={(e) => setTdmMvp(e.target.value)}
+                    value={tableStage}
+                    onChange={(e) => setTableStage(e.target.value)}
                     className={inputCls}
                   />
                 </div>
-              </>
-            )}
+                <div>
+                  <label htmlFor="pt-matches" className={labelCls}>
+                    Total Matches
+                  </label>
+                  <input
+                    id="pt-matches"
+                    type="number"
+                    min={0}
+                    value={tableMatchCount}
+                    onChange={(e) => setTableMatchCount(Math.max(0, Number(e.target.value) || 0))}
+                    className={`${inputCls} font-mono text-center`}
+                  />
+                </div>
+              </div>
 
-            <div className="flex flex-col sm:flex-row gap-2.5">
-              {tab === "point-table" && embedded && (
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: "blue", label: "Blue Studio" },
+                    { id: "white", label: "White Studio" },
+                    { id: "carbon", label: "Carbon" },
+                    { id: "crimson", label: "Crimson" },
+                    { id: "royal", label: "Royal Purple" },
+                    { id: "amber", label: "Amber Gold" },
+                  ] as const
+                ).map((th) => (
+                  <button
+                    key={th.id}
+                    type="button"
+                    onClick={() => setTableTheme(th.id)}
+                    className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${tableTheme === th.id
+                        ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
+                        : "border-white/12 bg-carbon-900 text-ink-secondary"
+                      }`}
+                  >
+                    {th.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
+                {tableRows.map((row) => (
+                  <div
+                    key={row.id}
+                    className="grid grid-cols-12 gap-1.5 items-center border border-white/10 bg-carbon-900/60 p-2"
+                  >
+                    <input
+                      type="text"
+                      aria-label="Team name"
+                      value={row.squadName}
+                      onChange={(e) =>
+                        setTableRows((prev) =>
+                          prev.map((r) => (r.id === row.id ? { ...r, squadName: e.target.value } : r))
+                        )
+                      }
+                      className="col-span-4 border border-white/10 bg-carbon-950 px-2 py-1 text-xs text-ink-primary"
+                    />
+                    <input
+                      type="number"
+                      aria-label="Matches played"
+                      title="Matches (M)"
+                      value={row.matches}
+                      onChange={(e) =>
+                        setTableRows((prev) =>
+                          prev.map((r) => (r.id === row.id ? { ...r, matches: Math.max(0, Number(e.target.value) || 0) } : r))
+                        )
+                      }
+                      className="col-span-1 border border-white/10 bg-carbon-950 px-1 py-1 text-xs font-mono text-ink-primary text-center"
+                    />
+                    <input
+                      type="number"
+                      aria-label="Placement Points"
+                      title="Placement Pts (PP)"
+                      value={row.placePts}
+                      onChange={(e) =>
+                        setTableRows((prev) =>
+                          prev.map((r) => (r.id === row.id ? { ...r, placePts: Number(e.target.value) || 0 } : r))
+                        )
+                      }
+                      className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
+                    />
+                    <input
+                      type="number"
+                      aria-label="Kill Points"
+                      title="Kill Pts (KP)"
+                      value={row.kills}
+                      onChange={(e) =>
+                        setTableRows((prev) =>
+                          prev.map((r) => (r.id === row.id ? { ...r, kills: Number(e.target.value) || 0 } : r))
+                        )
+                      }
+                      className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
+                    />
+                    <input
+                      type="number"
+                      aria-label="Booyahs"
+                      title="Booyahs (B)"
+                      value={row.wins}
+                      onChange={(e) =>
+                        setTableRows((prev) =>
+                          prev.map((r) => (r.id === row.id ? { ...r, wins: Number(e.target.value) || 0 } : r))
+                        )
+                      }
+                      className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Remove row"
+                      onClick={() => setTableRows((prev) => prev.filter((r) => r.id !== row.id))}
+                      className="col-span-1 flex justify-center text-ink-muted hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between text-[10px] font-mono text-ink-muted">
+                <span>Cols: Team · M · PP · KP · B</span>
                 <button
                   type="button"
-                  disabled={publishing}
-                  onClick={() => void publishPointTableToSite()}
-                  className="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-500 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-emerald-400 disabled:opacity-60 cut-btn-sm cursor-pointer"
+                  onClick={() =>
+                    setTableRows((prev) => [
+                      ...prev,
+                      {
+                        id: `r-${Date.now()}`,
+                        squadName: `Squad ${prev.length + 1}`,
+                        matches: 1,
+                        wins: 0,
+                        placePts: 0,
+                        kills: 0,
+                        penalties: 0,
+                      },
+                    ])
+                  }
+                  className="inline-flex items-center gap-1 border border-white/15 px-2.5 py-1 text-ink-primary hover:border-arena-orange cursor-pointer"
                 >
-                  <Globe className="h-4 w-4" strokeWidth={2} />
-                  {publishing ? "Publishing..." : "Publish on Site"}
+                  <Plus className="h-3 w-3 text-arena-orange" />
+                  Add Row
                 </button>
-              )}
+              </div>
+            </>
+          )}
+
+          {tab === "tdm-poster" && (
+            <>
+              <div className="border-b border-white/10 pb-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-arena-orange">
+                BGMI 4v4 TDM Poster (No BR Scoring)
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { id: "winner", label: "Winner Poster" },
+                    { id: "versus", label: "VS Match Card" },
+                  ] as const
+                ).map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setTdmMode(m.id)}
+                    className={`border py-2 font-mono text-[10px] uppercase cursor-pointer ${tdmMode === m.id
+                        ? "border-arena-orange bg-arena-orange/15 text-ink-primary font-semibold"
+                        : "border-white/12 bg-carbon-900 text-ink-secondary"
+                      }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              <div>
+                <label htmlFor="tdm-stage" className={labelCls}>
+                  Stage / Round
+                </label>
+                <input
+                  id="tdm-stage"
+                  type="text"
+                  value={tdmStage}
+                  onChange={(e) => setTdmStage(e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="col-span-2">
+                  <label htmlFor="tdm-a" className={labelCls}>
+                    Team A {tdmMode === "winner" ? "(Winner)" : ""}
+                  </label>
+                  <input
+                    id="tdm-a"
+                    type="text"
+                    value={tdmTeamA}
+                    onChange={(e) => setTdmTeamA(e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="tdm-sa" className={labelCls}>
+                    Kills
+                  </label>
+                  <input
+                    id="tdm-sa"
+                    type="number"
+                    min={0}
+                    value={tdmScoreA}
+                    onChange={(e) => setTdmScoreA(Number(e.target.value) || 0)}
+                    className={`${inputCls} font-mono`}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="col-span-2">
+                  <label htmlFor="tdm-b" className={labelCls}>
+                    Team B (Opponent)
+                  </label>
+                  <input
+                    id="tdm-b"
+                    type="text"
+                    value={tdmTeamB}
+                    onChange={(e) => setTdmTeamB(e.target.value)}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="tdm-sb" className={labelCls}>
+                    Kills
+                  </label>
+                  <input
+                    id="tdm-sb"
+                    type="number"
+                    min={0}
+                    value={tdmScoreB}
+                    onChange={(e) => setTdmScoreB(Number(e.target.value) || 0)}
+                    className={`${inputCls} font-mono`}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="tdm-mvp" className={labelCls}>
+                  MVP IGN (Optional)
+                </label>
+                <input
+                  id="tdm-mvp"
+                  type="text"
+                  value={tdmMvp}
+                  onChange={(e) => setTdmMvp(e.target.value)}
+                  className={inputCls}
+                />
+              </div>
+            </>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            {tab === "point-table" && embedded && (
               <button
                 type="button"
-                onClick={handleDownload}
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-arena-orange px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-arena-orange-hot cut-btn-sm cursor-pointer"
+                disabled={publishing}
+                onClick={() => void publishPointTableToSite()}
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-500 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-emerald-400 disabled:opacity-60 cut-btn-sm cursor-pointer"
               >
-                <Download className="h-4 w-4" strokeWidth={2} />
-                Download PNG
+                <Globe className="h-4 w-4" strokeWidth={2} />
+                {publishing ? "Publishing..." : "Publish on Site"}
               </button>
-            </div>
-          </div>
-
-          {/* RIGHT: Live High-Res Canvas Preview */}
-          <div className="lg:col-span-7 border border-white/12 bg-carbon-950 p-4 sm:p-5">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-muted">
-                Live Preview · Includes Official SEN Sarvodaya Logo
-              </span>
-              <span className="font-mono text-[10px] uppercase text-emerald-400">
-                {tab === "certificate"
-                  ? certTheme === "emerald-trophy"
-                    ? "1920 × 1080 PNG"
-                    : "1920 × 1357 PNG"
-                  : tab === "point-table"
-                  ? "1600 × 1080 PNG"
-                  : "1440 × 1440 PNG"}
-              </span>
-            </div>
-
-            <div className="w-full overflow-hidden border border-white/10 bg-carbon-900">
-              <canvas
-                ref={certCanvasRef}
-                className={tab === "certificate" ? "block w-full h-auto" : "hidden"}
-              />
-              <canvas
-                ref={tableCanvasRef}
-                className={tab === "point-table" ? "block w-full h-auto" : "hidden"}
-              />
-              <canvas
-                ref={tdmCanvasRef}
-                className={tab === "tdm-poster" ? "block w-full max-w-[540px] mx-auto h-auto" : "hidden"}
-              />
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-arena-orange px-4 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-carbon-950 hover:bg-arena-orange-hot cut-btn-sm cursor-pointer"
+            >
+              <Download className="h-4 w-4" strokeWidth={2} />
+              Download PNG
+            </button>
           </div>
         </div>
+
+        {/* RIGHT: Live High-Res Canvas Preview */}
+        <div className="lg:col-span-7 border border-white/12 bg-carbon-950 p-4 sm:p-5">
+          <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-muted">
+              Live Preview · Includes Official SEN Sarvodaya Logo
+            </span>
+            <span className="font-mono text-[10px] uppercase text-emerald-400">
+              {tab === "certificate"
+                ? certTheme === "emerald-trophy"
+                  ? "1920 × 1080 PNG"
+                  : "1920 × 1357 PNG"
+                : tab === "point-table"
+                  ? "1600 × 1080 PNG"
+                  : "1440 × 1440 PNG"}
+            </span>
+          </div>
+
+          <div className="w-full overflow-hidden border border-white/10 bg-carbon-900">
+            <canvas
+              ref={certCanvasRef}
+              className={tab === "certificate" ? "block w-full h-auto" : "hidden"}
+            />
+            <canvas
+              ref={tableCanvasRef}
+              className={tab === "point-table" ? "block w-full h-auto" : "hidden"}
+            />
+            <canvas
+              ref={tdmCanvasRef}
+              className={tab === "tdm-poster" ? "block w-full max-w-[540px] mx-auto h-auto" : "hidden"}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 
