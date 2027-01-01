@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Calendar, CalendarPlus, MapPin, ArrowRight, ScrollText, Lock } from "lucide-react";
 import { EVENT_CONFIG } from "@/config/event";
+import { isRegistrationCurrentlyOpen } from "@/lib/registration-window";
 import { TrophyIllustration } from "@/components/TrophyIllustration";
 import { HeroVideoBg } from "@/components/HeroVideoBg";
 import { Countdown } from "@/components/Countdown";
@@ -12,7 +13,14 @@ import { downloadEventCalendar } from "@/lib/calendar";
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
-  const isRegOpen = EVENT_CONFIG.registration.status === "open";
+  const [isRegOpen, setIsRegOpen] = useState<boolean>(() => isRegistrationCurrentlyOpen());
+
+  useEffect(() => {
+    const sync = () => setIsRegOpen(isRegistrationCurrentlyOpen());
+    sync();
+    const timer = window.setInterval(sync, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <section

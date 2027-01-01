@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { EVENT_CONFIG } from "@/config/event";
 import { SenLogo } from "@/components/SenLogo";
+import { getEffectiveRegistrationStatus } from "@/lib/registration-window";
 
 const NAV_ITEMS = [
   { label: "Home", href: "#home" },
@@ -20,7 +21,14 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeId, setActiveId] = useState("home");
 
-  const regStatus = EVENT_CONFIG.registration.status;
+  const [regStatus, setRegStatus] = useState(() => getEffectiveRegistrationStatus());
+
+  useEffect(() => {
+    const sync = () => setRegStatus(getEffectiveRegistrationStatus());
+    sync();
+    const timer = window.setInterval(sync, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {

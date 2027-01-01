@@ -20,6 +20,7 @@ import { EVENT_CONFIG, type GameId } from "@/config/event";
 import { type EmailSendResult, type PublicTicketView } from "@/lib/tickets";
 import { SectionHeader } from "@/components/SectionHeader";
 import { EntryTicket } from "@/components/EntryTicket";
+import { isRegistrationCurrentlyOpen } from "@/lib/registration-window";
 
 const STORAGE_KEY = "sen_arena_2027_saved_tickets";
 
@@ -33,7 +34,14 @@ const EMPTY_PLAYER = (): PlayerDraft => ({ fullName: "", ign: "", uid: "" });
 
 export function Registration() {
   const { registration } = EVENT_CONFIG;
-  const isOpen = registration.status === "open";
+  const [isOpen, setIsOpen] = useState<boolean>(() => isRegistrationCurrentlyOpen());
+
+  useEffect(() => {
+    const syncStatus = () => setIsOpen(isRegistrationCurrentlyOpen());
+    syncStatus();
+    const timer = window.setInterval(syncStatus, 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const [mode, setMode] = useState<"form" | "ticket" | "lookup">("form");
   const [selectedGame, setSelectedGame] = useState<GameId>("bgmi");
@@ -215,7 +223,11 @@ export function Registration() {
           index="02"
           eyebrow="Direct Registration & Digital Pass"
           title="Register & Get Entry Ticket"
-          description="Register directly on this portal and immediately receive a signed, scannable QR entry pass for campus gate check-in on 02 January 2027."
+          description={
+            isOpen
+              ? `Register directly on this portal and immediately receive a signed, scannable QR entry pass. ${registration.deadlineDisplay}.`
+              : "Registration has closed at 12:00 AM IST. Already registered? Use Find My Ticket to recover your QR entry pass."
+          }
           rightSlot={
             <div className="flex flex-wrap items-center gap-2.5">
               <span

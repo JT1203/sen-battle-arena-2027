@@ -247,12 +247,12 @@ export const EVENT_CONFIG: EventConfig = {
     // Registration is OPEN — paste your approved Google Form URL below to activate the live external button
     status: "open",
     mode: "4-Player Squad Roster (BGMI & Free Fire)",
-    deadlineIso: "2027-01-01T23:59:00+05:30",
-    deadlineDisplay: "Open Now · Closing time to be announced by organisers",
+    deadlineIso: "2027-01-02T00:00:00+05:30",
+    deadlineDisplay: "Closes at 12:00 AM IST (Midnight, 02 Jan 2027)",
     // Organisers: paste your approved Google Form URL here
     googleFormUrl: "",
     closedMessage:
-      "Registration is currently closed. No new entries are being accepted unless organisers reopen the approved form.",
+      "Registration closed at 12:00 AM IST on 02 January 2027. No new entries are being accepted unless organisers reopen registration.",
     openMessage:
       "Registration is now open directly on this portal. Submit your 4-player squad entry for BGMI or Free Fire to receive an instant scannable QR entry pass.",
     upcomingMessage:

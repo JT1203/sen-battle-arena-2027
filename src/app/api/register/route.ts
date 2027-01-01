@@ -4,6 +4,7 @@ import { createRegistration, saveEmailStatus } from "@/lib/store";
 import { sendTicketEmail } from "@/lib/mailer";
 import { syncFreeFirePointsFromRegistrations } from "@/lib/tournament-state";
 import { toPublicTicket, type RosterPlayer } from "@/lib/tickets";
+import { isRegistrationCurrentlyOpen } from "@/lib/registration-window";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,9 +28,9 @@ function isValidEmail(val: string): boolean {
 }
 
 export async function POST(req: Request) {
-  if (EVENT_CONFIG.registration.status !== "open") {
+  if (!isRegistrationCurrentlyOpen()) {
     return NextResponse.json(
-      { error: "Registration is currently closed." },
+      { error: "Registration closed at 12:00 AM IST on 02 January 2027." },
       { status: 403 }
     );
   }
