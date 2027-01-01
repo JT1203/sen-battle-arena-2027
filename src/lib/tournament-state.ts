@@ -8,11 +8,17 @@ import {
   type FreeFireMatchRecord,
   type FreeFireMatchResult,
 } from "@/lib/scoring";
+import {
+  type RegisteredRosterPlayer,
+  type RegisteredTeamRoster,
+} from "@/lib/roster-match";
 
 export {
   buildEntriesFromMatches,
   type FreeFireMatchRecord,
   type FreeFireMatchResult,
+  type RegisteredRosterPlayer,
+  type RegisteredTeamRoster,
 };
 
 export type AnnouncementLevel = "info" | "live" | "urgent";
@@ -225,6 +231,46 @@ export async function getRegisteredFreeFireTeams(): Promise<{ squadName: string;
       squadName: (r.squadName || r.fullName).trim(),
       tag: r.squadTag?.trim().toUpperCase() || undefined,
     }));
+}
+
+export async function getRegisteredFreeFireRosters(): Promise<RegisteredTeamRoster[]> {
+  const records = await readRegistrations();
+  return records
+    .filter((r) => r.game === "freefire" && (r.squadName || r.fullName))
+    .map((r) => {
+      const players: RegisteredRosterPlayer[] = [];
+      if (Array.isArray(r.players)) {
+        for (const p of r.players) {
+          if (p && (p.fullName || p.ign || p.uid)) {
+            players.push({
+              fullName: String(p.fullName ?? "").trim(),
+              ign: String(p.ign ?? "").trim(),
+              uid: String(p.uid ?? "").trim(),
+            });
+          }
+        }
+      }
+      if (r.substitute && (r.substitute.fullName || r.substitute.ign || r.substitute.uid)) {
+        players.push({
+          fullName: String(r.substitute.fullName ?? "").trim(),
+          ign: String(r.substitute.ign ?? "").trim(),
+          uid: String(r.substitute.uid ?? "").trim(),
+        });
+      }
+      if (players.length === 0 && (r.fullName || r.ign || r.uid)) {
+        players.push({
+          fullName: String(r.fullName ?? "").trim(),
+          ign: String(r.ign ?? "").trim(),
+          uid: String(r.uid ?? "").trim(),
+        });
+      }
+      return {
+        ticketId: r.ticketId,
+        squadName: (r.squadName || r.fullName).trim(),
+        tag: r.squadTag?.trim().toUpperCase() || undefined,
+        players,
+      };
+    });
 }
 
 export async function syncFreeFirePointsFromRegistrations(): Promise<TournamentState> {

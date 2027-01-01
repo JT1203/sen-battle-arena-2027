@@ -20,6 +20,7 @@ import {
   type PublicTournamentState,
 } from "@/lib/useTournamentState";
 import { SectionHeader } from "@/components/SectionHeader";
+import { NumericInput } from "@/components/NumericInput";
 
 type StudioTab = "certificate" | "point-table" | "tdm-poster";
 type CertTheme = "emerald-trophy" | "obsidian" | "crimson" | "gold" | "teal" | "burgundy" | "formal";
@@ -35,14 +36,7 @@ interface TableRowDraft {
   penalties: number;
 }
 
-const DEFAULT_TABLE_ROWS: TableRowDraft[] = [
-  { id: "r1", squadName: "Squad Alpha", matches: 2, wins: 1, placePts: 20, kills: 18, penalties: 0 },
-  { id: "r2", squadName: "Team Phoenix", matches: 2, wins: 1, placePts: 17, kills: 14, penalties: 0 },
-  { id: "r3", squadName: "Rajkot Royals", matches: 2, wins: 0, placePts: 14, kills: 12, penalties: 0 },
-  { id: "r4", squadName: "Apex Hunters", matches: 2, wins: 0, placePts: 11, kills: 9, penalties: 0 },
-  { id: "r5", squadName: "Night Wolves", matches: 2, wins: 0, placePts: 9, kills: 8, penalties: 0 },
-  { id: "r6", squadName: "Storm Riders", matches: 2, wins: 0, placePts: 6, kills: 7, penalties: 0 },
-];
+const DEFAULT_TABLE_ROWS: TableRowDraft[] = [];
 
 const AWARD_PRESETS = [
   "CHAMPION — 1ST PLACE",
@@ -50,7 +44,14 @@ const AWARD_PRESETS = [
   "SECOND RUNNER-UP — 3RD PLACE",
   "MOST VALUABLE PLAYER (MVP)",
   "CERTIFICATE OF PARTICIPATION",
+  "EVENT ORGANISER — TOURNAMENT MANAGEMENT",
+  "STUDENT COORDINATOR — MANAGEMENT TEAM",
 ];
+
+function isManagementAward(award: string): boolean {
+  const upper = award.toUpperCase();
+  return upper.includes("ORGANISER") || upper.includes("COORDINATOR") || upper.includes("MANAGEMENT");
+}
 
 function genCertId() {
   const num = Math.floor(1000 + Math.random() * 9000);
@@ -198,10 +199,10 @@ export function GraphicsStudio({
 
   // Point table state (Free Fire only — BGMI is 4v4 TDM)
   const [tableTheme, setTableTheme] = useState<TableTheme>("blue");
-  const [tableHeading, setTableHeading] = useState<string>("OVER ALL STANDINGS");
-  const [tableStage, setTableStage] = useState<string>("FINALS · 2 MATCHES");
+  const [tableHeading, setTableHeading] = useState<string>("OVERALL STANDINGS");
+  const [tableStage, setTableStage] = useState<string>("OVERALL STANDINGS");
   const [tableRows, setTableRows] = useState<TableRowDraft[]>(DEFAULT_TABLE_ROWS);
-  const [tableMatchCount, setTableMatchCount] = useState<number>(2);
+  const [tableMatchCount, setTableMatchCount] = useState<number>(0);
 
   // BGMI TDM Poster state
   const [tdmMode, setTdmMode] = useState<"winner" | "versus">("winner");
@@ -268,35 +269,50 @@ export function GraphicsStudio({
       const isChamp = certAward.toUpperCase().includes("1ST");
       const isRunner = certAward.toUpperCase().includes("2ND");
       const isThird = certAward.toUpperCase().includes("3RD");
-      const gameShort = certGame.toUpperCase().includes("BGMI") ? "BGMI" : "Free Fire";
+      const isOrganiser = certAward.toUpperCase().includes("ORGANISER");
+      const isCoordinator = certAward.toUpperCase().includes("COORDINATOR");
+      const isMgmt = isManagementAward(certAward);
+      const gameShort = certGame.toUpperCase().includes("BGMI") && !certGame.toUpperCase().includes("FREE FIRE")
+        ? "BGMI"
+        : "Free Fire";
 
-      const awardLine = isMvp
-        ? `MVP — ${gameShort}`
-        : isChamp
-          ? `Champion — ${gameShort}`
-          : isRunner
-            ? `Runner-Up — ${gameShort}`
-            : isThird
-              ? `2nd Runner-Up — ${gameShort}`
-              : `Participant — ${gameShort}`;
+      const headlineSecond = isMgmt ? "Of Appreciation" : "Of Achievement";
 
-      const subBadge = isMvp
-        ? "Certificate Of Excellence"
-        : isChamp || isRunner || isThird
+      const awardLine = isOrganiser
+        ? "Event Organiser"
+        : isCoordinator
+          ? "Student Coordinator"
+          : isMvp
+            ? `MVP — ${gameShort}`
+            : isChamp
+              ? `Champion — ${gameShort}`
+              : isRunner
+                ? `Runner-Up — ${gameShort}`
+                : isThird
+                  ? `2nd Runner-Up — ${gameShort}`
+                  : `Participant — ${gameShort}`;
+
+      const subBadge = isMgmt
+        ? "Tournament Management"
+        : isMvp || isChamp || isRunner || isThird
           ? "Certificate Of Excellence"
           : "SEN Battle Arena 2027";
 
-      const citation = isMvp
-        ? "For Achieving MVP In The Tournament"
-        : isChamp
-          ? "For Winning 1st Place In SEN Battle Arena 2027"
-          : isRunner
-            ? "For Securing 2nd Place In SEN Battle Arena 2027"
-            : isThird
-              ? "For Securing 3rd Place In SEN Battle Arena 2027"
-              : "For Participating In SEN Battle Arena 2027";
+      const citation = isOrganiser
+        ? "For Successfully Organising & Managing SEN Battle Arena 2027"
+        : isCoordinator
+          ? "For Managing & Coordinating SEN Battle Arena 2027"
+          : isMvp
+            ? "For Achieving MVP In The Tournament"
+            : isChamp
+              ? "For Winning 1st Place In SEN Battle Arena 2027"
+              : isRunner
+                ? "For Securing 2nd Place In SEN Battle Arena 2027"
+                : isThird
+                  ? "For Securing 3rd Place In SEN Battle Arena 2027"
+                  : "For Participating In SEN Battle Arena 2027";
 
-      // Main Stacked Headline ("Certificate / Of Achievement")
+      // Main Stacked Headline ("Certificate / Of Achievement" or "Of Appreciation")
       ctx.save();
       ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
       ctx.shadowBlur = 18;
@@ -305,7 +321,7 @@ export function GraphicsStudio({
       ctx.font = `700 94px ${sansFont}`;
       ctx.fillText("Certificate", CX, 224);
       ctx.font = `700 88px ${sansFont}`;
-      ctx.fillText("Of Achievement", CX, 314);
+      ctx.fillText(headlineSecond, CX, 314);
       ctx.restore();
 
       // Proudly presented to
@@ -339,12 +355,18 @@ export function GraphicsStudio({
       drawTrackedText(ctx, recipient, CX, 682, recSize > 74 ? 2.5 : 1.2);
       ctx.restore();
 
-      // Optional Squad line (kept clean & understated)
+      // Optional Squad / Role line (kept clean & understated)
       const hasSquad = certSquad.trim().length > 0;
       if (hasSquad) {
         ctx.fillStyle = "#95E4C5";
         ctx.font = `600 23px ${monoFont}`;
-        drawTrackedText(ctx, `SQUAD: ${certSquad.trim().toUpperCase()}`, CX, 730, 2.4);
+        drawTrackedText(
+          ctx,
+          `${isMgmt ? "ROLE" : "SQUAD"}: ${certSquad.trim().toUpperCase()}`,
+          CX,
+          730,
+          2.4
+        );
       }
 
       // Citation line
@@ -466,11 +488,20 @@ export function GraphicsStudio({
 
     // Classic certificate font stacks already initialized at top of renderCertificate
 
-    // Certificate main title (matches Vinci-Suite: MVP -> Certificate of Excellence)
+    // Certificate main title (MVP -> Excellence, Management -> Appreciation)
     const isMvp = certAward.toUpperCase().includes("MVP");
+    const isMgmt = isManagementAward(certAward);
     ctx.fillStyle = ink;
     ctx.font = `700 84px ${displayFont}`;
-    ctx.fillText(isMvp ? "CERTIFICATE OF EXCELLENCE" : "CERTIFICATE OF ACHIEVEMENT", W / 2, 488);
+    ctx.fillText(
+      isMgmt
+        ? "CERTIFICATE OF APPRECIATION"
+        : isMvp
+          ? "CERTIFICATE OF EXCELLENCE"
+          : "CERTIFICATE OF ACHIEVEMENT",
+      W / 2,
+      488
+    );
 
     // Award ribbon pill
     const ribbonText = (certAward || "CHAMPION").toUpperCase();
@@ -504,10 +535,14 @@ export function GraphicsStudio({
     ctx.lineTo(W / 2 + 420, 784);
     ctx.stroke();
 
-    // Squad subtitle
-    const squadLine = certSquad.trim()
-      ? `Representing Squad: ${certSquad.trim()}   •   ${certGame}`
-      : `Competing in ${certGame}`;
+    // Squad / Role subtitle
+    const squadLine = isMgmt
+      ? certSquad.trim()
+        ? `Role / Team: ${certSquad.trim()}   •   ${certGame}`
+        : `${certGame}`
+      : certSquad.trim()
+        ? `Representing Squad: ${certSquad.trim()}   •   ${certGame}`
+        : `Competing in ${certGame}`;
     ctx.fillStyle = accent;
     ctx.font = `700 28px ${sansFont}`;
     ctx.fillText(squadLine, W / 2, 842);
@@ -516,7 +551,9 @@ export function GraphicsStudio({
     ctx.fillStyle = subInk;
     ctx.font = `400 26px ${sansFont}`;
     ctx.fillText(
-      `for outstanding sportsmanship, teamwork, and competitive excellence at`,
+      isMgmt
+        ? "for dedicated leadership, coordination, and successful management of"
+        : "for outstanding sportsmanship, teamwork, and competitive excellence at",
       W / 2,
       904
     );
@@ -705,6 +742,14 @@ export function GraphicsStudio({
 
     const rowH = Math.min(72, Math.max(54, Math.floor(724 / Math.max(sorted.length, 1))));
     let ry = ty + 72;
+
+    if (sorted.length === 0) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = tp.sub;
+      ctx.font = "600 24px ui-monospace, SFMono-Regular, monospace";
+      ctx.fillText("NO TEAMS YET  •  CLICK SYNC LIVE OR ADD ROW", W / 2, ty + 380);
+    }
 
     sorted.forEach((row, idx) => {
       const rank = idx + 1;
@@ -1206,7 +1251,18 @@ export function GraphicsStudio({
                 <select
                   id="cert-award"
                   value={certAward}
-                  onChange={(e) => setCertAward(e.target.value)}
+                  onChange={(e) => {
+                    const nextAward = e.target.value;
+                    const wasMgmt = isManagementAward(certAward);
+                    const nextMgmt = isManagementAward(nextAward);
+                    setCertAward(nextAward);
+                    if (nextMgmt && !wasMgmt) {
+                      setCertGame("Tournament Management (BGMI & Free Fire)");
+                      if (certSquad === "Team Jigar") setCertSquad("");
+                    } else if (!nextMgmt && wasMgmt && certGame.includes("Management")) {
+                      setCertGame("Free Fire (Squad BR)");
+                    }
+                  }}
                   className={inputCls}
                 >
                   {AWARD_PRESETS.map((a) => (
@@ -1219,14 +1275,14 @@ export function GraphicsStudio({
 
               <div>
                 <label htmlFor="cert-recipient" className={labelCls}>
-                  Recipient / Player Name
+                  {isManagementAward(certAward) ? "Student Name" : "Recipient / Player Name"}
                 </label>
                 <input
                   id="cert-recipient"
                   type="text"
                   value={certRecipient}
                   onChange={(e) => setCertRecipient(e.target.value)}
-                  placeholder="Enter player full name"
+                  placeholder={isManagementAward(certAward) ? "Enter student full name" : "Enter player full name"}
                   className={inputCls}
                 />
               </div>
@@ -1234,19 +1290,20 @@ export function GraphicsStudio({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="cert-squad" className={labelCls}>
-                    Squad Name (Optional)
+                    {isManagementAward(certAward) ? "Role / Committee (Optional)" : "Squad Name (Optional)"}
                   </label>
                   <input
                     id="cert-squad"
                     type="text"
                     value={certSquad}
                     onChange={(e) => setCertSquad(e.target.value)}
+                    placeholder={isManagementAward(certAward) ? "e.g. Core Organising Team" : ""}
                     className={inputCls}
                   />
                 </div>
                 <div>
                   <label htmlFor="cert-game" className={labelCls}>
-                    Game Title
+                    {isManagementAward(certAward) ? "Department / Scope" : "Game Title"}
                   </label>
                   <select
                     id="cert-game"
@@ -1256,6 +1313,9 @@ export function GraphicsStudio({
                   >
                     <option value="Free Fire (Squad BR)">Free Fire (Squad BR)</option>
                     <option value="BGMI (4v4 TDM)">BGMI (4v4 TDM)</option>
+                    <option value="Tournament Management (BGMI & Free Fire)">
+                      Both Games (Management)
+                    </option>
                   </select>
                 </div>
               </div>
@@ -1359,12 +1419,13 @@ export function GraphicsStudio({
                   <label htmlFor="pt-matches" className={labelCls}>
                     Total Matches
                   </label>
-                  <input
+                  <NumericInput
                     id="pt-matches"
-                    type="number"
                     min={0}
+                    max={99}
+                    integer
                     value={tableMatchCount}
-                    onChange={(e) => setTableMatchCount(Math.max(0, Number(e.target.value) || 0))}
+                    onValueChange={setTableMatchCount}
                     className={`${inputCls} font-mono text-center`}
                   />
                 </div>
@@ -1412,50 +1473,58 @@ export function GraphicsStudio({
                       }
                       className="col-span-4 border border-white/10 bg-carbon-950 px-2 py-1 text-xs text-ink-primary"
                     />
-                    <input
-                      type="number"
-                      aria-label="Matches played"
+                    <NumericInput
+                      min={0}
+                      max={99}
+                      integer
+                      ariaLabel="Matches played"
                       title="Matches (M)"
                       value={row.matches}
-                      onChange={(e) =>
+                      onValueChange={(val) =>
                         setTableRows((prev) =>
-                          prev.map((r) => (r.id === row.id ? { ...r, matches: Math.max(0, Number(e.target.value) || 0) } : r))
+                          prev.map((r) => (r.id === row.id ? { ...r, matches: val } : r))
                         )
                       }
                       className="col-span-1 border border-white/10 bg-carbon-950 px-1 py-1 text-xs font-mono text-ink-primary text-center"
                     />
-                    <input
-                      type="number"
-                      aria-label="Placement Points"
+                    <NumericInput
+                      min={0}
+                      max={999}
+                      integer={false}
+                      ariaLabel="Placement Points"
                       title="Placement Pts (PP)"
                       value={row.placePts}
-                      onChange={(e) =>
+                      onValueChange={(val) =>
                         setTableRows((prev) =>
-                          prev.map((r) => (r.id === row.id ? { ...r, placePts: Number(e.target.value) || 0 } : r))
+                          prev.map((r) => (r.id === row.id ? { ...r, placePts: val } : r))
                         )
                       }
                       className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
                     />
-                    <input
-                      type="number"
-                      aria-label="Kill Points"
+                    <NumericInput
+                      min={0}
+                      max={999}
+                      integer={false}
+                      ariaLabel="Kill Points"
                       title="Kill Pts (KP)"
                       value={row.kills}
-                      onChange={(e) =>
+                      onValueChange={(val) =>
                         setTableRows((prev) =>
-                          prev.map((r) => (r.id === row.id ? { ...r, kills: Number(e.target.value) || 0 } : r))
+                          prev.map((r) => (r.id === row.id ? { ...r, kills: val } : r))
                         )
                       }
                       className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"
                     />
-                    <input
-                      type="number"
-                      aria-label="Booyahs"
+                    <NumericInput
+                      min={0}
+                      max={99}
+                      integer
+                      ariaLabel="Booyahs"
                       title="Booyahs (B)"
                       value={row.wins}
-                      onChange={(e) =>
+                      onValueChange={(val) =>
                         setTableRows((prev) =>
-                          prev.map((r) => (r.id === row.id ? { ...r, wins: Number(e.target.value) || 0 } : r))
+                          prev.map((r) => (r.id === row.id ? { ...r, wins: val } : r))
                         )
                       }
                       className="col-span-2 border border-white/10 bg-carbon-950 px-1.5 py-1 text-xs font-mono text-ink-primary text-center"

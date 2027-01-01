@@ -16,7 +16,12 @@ import {
   ChevronUp,
   Pencil,
 } from "lucide-react";
-import { EVENT_CONFIG, type GameId, type ScoringRules } from "@/config/event";
+import {
+  EVENT_CONFIG,
+  type GameId,
+  type LeaderboardEntryInput,
+  type ScoringRules,
+} from "@/config/event";
 import {
   buildEntriesFromMatches,
   computeLeaderboard,
@@ -27,6 +32,12 @@ import {
   type AnnouncementLevel,
 } from "@/lib/tournament-state";
 import { refreshTournamentState } from "@/lib/useTournamentState";
+import { NumericInput } from "@/components/NumericInput";
+import {
+  MatchScreenshotImporter,
+  type DetectedTeamApply,
+} from "@/components/MatchScreenshotImporter";
+import { type RegisteredTeamRoster } from "@/lib/roster-match";
 
 interface AdminTournamentControlsProps {
   mode: "leaderboard" | "controls";
@@ -89,9 +100,13 @@ export function AdminTournamentControls({
     ...defaultFfScoring.placementPoints,
   });
   const [matches, setMatches] = useState<FreeFireMatchRecord[]>([]);
+  const [savedLeaderboardEntries, setSavedLeaderboardEntries] = useState<LeaderboardEntryInput[]>([]);
   const [registeredTeams, setRegisteredTeams] = useState<{ squadName: string; tag?: string }[]>([]);
+  const [registeredRosters, setRegisteredRosters] = useState<RegisteredTeamRoster[]>([]);
+  const [highlightedSlotIdx, setHighlightedSlotIdx] = useState<number | null>(null);
   const [subTab, setSubTab] = useState<PointsSubTab>("standings");
   const [expandedMatchId, setExpandedMatchId] = useState<string | null>(null);
+  const [inlineFeedback, setInlineFeedback] = useState<{ kind: "ok" | "err"; msg: string } | null>(null);
 
   // Add / Edit Match editor state
   const [editingMatchId, setEditingMatchId] = useState<string | null>(null);
@@ -116,6 +131,9 @@ export function AdminTournamentControls({
       const s = json.state as TournamentState;
       const fromApi = Array.isArray(json.registeredFreeFireTeams)
         ? (json.registeredFreeFireTeams as { squadName: string; tag?: string }[])
+        : [];
+      const rostersFromApi = Array.isArray(json.registeredFreeFireRosters)
+        ? (json.registeredFreeFireRosters as RegisteredTeamRoster[])
         : [];
       const fallbackTeams = (s?.leaderboard?.entries?.freefire ?? []).map((e) => ({
         squadName: e.squadName,
@@ -149,7 +167,13 @@ export function AdminTournamentControls({
           setFfPlacements({ ...s.freefireScoring.placementPoints });
         }
         setMatches(loadedMatches);
+        setSavedLeaderboardEntries(
+          Array.isArray(s?.leaderboard?.entries?.freefire)
+            ? s.leaderboard.entries.freefire
+            : []
+        );
         setRegisteredTeams(loadedTeams);
+        setRegisteredRosters(rostersFromApi);
         const nextNum =
           loadedMatches.length > 0
             ? Math.max(...loadedMatches.map((m) => m.matchNumber)) + 1
@@ -184,10 +208,21 @@ export function AdminTournamentControls({
     };
   }, [ffElimPt, ffPlacements, defaultFfScoring.tieBreakers]);
 
+  const hasManualStudioEntries = useMemo(
+    () =>
+      matches.length === 0 &&
+      savedLeaderboardEntries.some(
+        (e) => typeof e.placementPointsOverride === "number" || e.matchesPlayed > 0
+      ),
+    [matches.length, savedLeaderboardEntries]
+  );
+
   const computedStandings = useMemo(() => {
-    const entries = buildEntriesFromMatches(matches, activeScoring, registeredTeams);
+    const entries = hasManualStudioEntries
+      ? savedLeaderboardEntries
+      : buildEntriesFromMatches(matches, activeScoring, registeredTeams);
     return computeLeaderboard("freefire", entries, activeScoring);
-  }, [matches, activeScoring, registeredTeams]);
+  }, [hasManualStudioEntries, savedLeaderboardEntries, matches, activeScoring, registeredTeams]);
 
   const knownTeamsCount = useMemo(() => {
     const seen = new Set<string>();
@@ -210,6 +245,7 @@ export function AdminTournamentControls({
     successMsg: string
   ): Promise<TournamentState | null> => {
     setSaving(true);
+    setInlineFeedback(null);
     onError("");
     onNotice("");
     try {
@@ -223,14 +259,19 @@ export function AdminTournamentControls({
       });
       const json = await res.json();
       if (!res.ok) {
-        onError(json?.error || "Failed to save changes.");
+        const msg = json?.error || "Failed to save changes.";
+        setInlineFeedback({ kind: "err", msg });
+        onError(msg);
         return null;
       }
+      setInlineFeedback({ kind: "ok", msg: successMsg });
       onNotice(successMsg);
       void refreshTournamentState();
       return (json.state ?? null) as TournamentState | null;
     } catch {
-      onError("Network error while saving.");
+      const msg = "Network error while saving.";
+      setInlineFeedback({ kind: "err", msg });
+      onError(msg);
       return null;
     } finally {
       setSaving(false);
@@ -284,6 +325,66 @@ export function AdminTournamentControls({
     setSubTab("add-match");
   };
 
+  const handleApplyDetectedTeams = (detected: DetectedTeamApply[]) => {
+    setMatchSlots((prev) => {
+      const next = [...prev];
+      for (const d of detected) {
+        const key = d.squadName.trim().toLowerCase();
+        const existingIdx = next.findIndex(
+          (s) => s.teamName.trim().toLowerCase() === key
+        );
+        if (existingIdx >= 0) {
+          next[existingIdx] = {
+            ...next[existingIdx],
+            teamName: d.squadName,
+            place: d.place !== null ? d.place : next[existingIdx].place,
+            kills: d.kills,
+          };
+        } else {
+          const emptyIdx = next.findIndex((s) => s.teamName.trim().length === 0);
+          if (emptyIdx >= 0) {
+            next[emptyIdx] = {
+              teamName: d.squadName,
+              place: d.place !== null ? d.place : emptyIdx + 1,
+              kills: d.kills,
+            };
+          } else {
+            next.push({
+              teamName: d.squadName,
+              place: d.place !== null ? d.place : next.length + 1,
+              kills: d.kills,
+            });
+          }
+        }
+      }
+      return next;
+    });
+  };
+
+  const handleFocusTeamSlot = (squadName: string) => {
+    const key = squadName.trim().toLowerCase();
+    let targetIdx = matchSlots.findIndex(
+      (s) => s.teamName.trim().toLowerCase() === key
+    );
+    if (targetIdx < 0) {
+      const emptyIdx = matchSlots.findIndex((s) => s.teamName.trim().length === 0);
+      if (emptyIdx >= 0) {
+        targetIdx = emptyIdx;
+        setMatchSlots((prev) =>
+          prev.map((s, i) => (i === emptyIdx ? { ...s, teamName: squadName } : s))
+        );
+      } else {
+        targetIdx = matchSlots.length;
+        setMatchSlots((prev) => [
+          ...prev,
+          { teamName: squadName, place: prev.length + 1, kills: 0 },
+        ]);
+      }
+    }
+    setHighlightedSlotIdx(targetIdx);
+    window.setTimeout(() => setHighlightedSlotIdx(null), 2200);
+  };
+
   const handleSaveMatch = async () => {
     const filled = matchSlots
       .filter((s) => s.teamName.trim().length > 0)
@@ -294,7 +395,9 @@ export function AdminTournamentControls({
       }));
 
     if (filled.length === 0) {
-      onError("Enter at least one team result before saving the match.");
+      const msg = "Enter at least one team result before saving the match.";
+      setInlineFeedback({ kind: "err", msg });
+      onError(msg);
       return;
     }
 
@@ -316,6 +419,7 @@ export function AdminTournamentControls({
     );
     if (saved) {
       setMatches(saved.freefireMatches ?? nextMatches);
+      setSavedLeaderboardEntries(saved.leaderboard?.entries?.freefire ?? []);
       setEditingMatchId(null);
       setSubTab("standings");
     }
@@ -504,11 +608,12 @@ export function AdminTournamentControls({
                   <label className="block font-mono text-[9.5px] uppercase text-ink-muted mb-1">
                     Match Number
                   </label>
-                  <input
-                    type="number"
+                  <NumericInput
                     min={1}
+                    max={99}
+                    integer
                     value={matchNumber}
-                    onChange={(e) => setMatchNumber(Math.max(1, Number(e.target.value) || 1))}
+                    onValueChange={setMatchNumber}
                     className={`${inputCls} w-28 font-mono tabular text-center`}
                   />
                 </div>
@@ -542,6 +647,13 @@ export function AdminTournamentControls({
               </div>
             </div>
 
+            <MatchScreenshotImporter
+              pin={pin}
+              rosters={registeredRosters}
+              onApplyDetected={handleApplyDetectedTeams}
+              onFocusTeam={handleFocusTeamSlot}
+            />
+
             <div className="space-y-2">
               <div className="hidden sm:grid grid-cols-12 gap-2 px-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-muted">
                 <div className="col-span-1 text-center">#</div>
@@ -557,7 +669,11 @@ export function AdminTournamentControls({
                 return (
                   <div
                     key={idx}
-                    className="grid grid-cols-12 gap-2 items-center border border-white/10 bg-carbon-950 p-2"
+                    className={`grid grid-cols-12 gap-2 items-center border p-2 transition-colors ${
+                      highlightedSlotIdx === idx
+                        ? "border-arena-orange bg-arena-orange/15"
+                        : "border-white/10 bg-carbon-950"
+                    }`}
                   >
                     <div className="col-span-1 text-center font-mono text-xs text-ink-muted tabular">
                       {idx + 1}
@@ -578,38 +694,30 @@ export function AdminTournamentControls({
                       />
                     </div>
                     <div className="col-span-2">
-                      <input
-                        type="number"
+                      <NumericInput
                         min={1}
                         max={20}
-                        aria-label={`Place for slot ${idx + 1}`}
+                        integer
+                        ariaLabel={`Place for slot ${idx + 1}`}
                         value={slot.place}
-                        onChange={(e) =>
+                        onValueChange={(val) =>
                           setMatchSlots((prev) =>
-                            prev.map((s, i) =>
-                              i === idx
-                                ? { ...s, place: Math.max(1, Number(e.target.value) || 1) }
-                                : s
-                            )
+                            prev.map((s, i) => (i === idx ? { ...s, place: val } : s))
                           )
                         }
                         className="w-full border border-white/10 bg-carbon-900 px-2 py-1.5 text-sm font-mono text-ink-primary text-center tabular focus:border-arena-orange focus:outline-none"
                       />
                     </div>
                     <div className="col-span-2">
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
                         max={200}
-                        aria-label={`Kills for slot ${idx + 1}`}
+                        integer
+                        ariaLabel={`Kills for slot ${idx + 1}`}
                         value={slot.kills}
-                        onChange={(e) =>
+                        onValueChange={(val) =>
                           setMatchSlots((prev) =>
-                            prev.map((s, i) =>
-                              i === idx
-                                ? { ...s, kills: Math.max(0, Number(e.target.value) || 0) }
-                                : s
-                            )
+                            prev.map((s, i) => (i === idx ? { ...s, kills: val } : s))
                           )
                         }
                         className="w-full border border-white/10 bg-carbon-900 px-2 py-1.5 text-sm font-mono text-ink-primary text-center tabular focus:border-arena-orange focus:outline-none"
@@ -622,6 +730,18 @@ export function AdminTournamentControls({
                 );
               })}
             </div>
+
+            {inlineFeedback && (
+              <div
+                className={`border px-4 py-2.5 text-xs ${
+                  inlineFeedback.kind === "ok"
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+                    : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                }`}
+              >
+                {inlineFeedback.msg}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
               {editingMatchId && (
@@ -782,13 +902,14 @@ export function AdminTournamentControls({
                 <label className="block font-mono text-[9.5px] uppercase text-arena-orange mb-1">
                   Per Kill
                 </label>
-                <input
-                  type="number"
+                <NumericInput
                   min={0}
                   max={20}
                   step={0.5}
+                  integer={false}
+                  ariaLabel="Points per kill"
                   value={ffElimPt}
-                  onChange={(e) => setFfElimPt(Math.max(0, Number(e.target.value) || 0))}
+                  onValueChange={setFfElimPt}
                   className={`${inputCls} font-mono tabular text-center`}
                 />
               </div>
@@ -798,16 +919,15 @@ export function AdminTournamentControls({
                   <label className="block font-mono text-[9.5px] uppercase text-ink-muted mb-1">
                     Rank #{rank}
                   </label>
-                  <input
-                    type="number"
+                  <NumericInput
                     min={0}
                     max={100}
-                    step={1}
+                    integer
+                    ariaLabel={`Placement points for rank ${rank}`}
                     value={ffPlacements[rank] ?? 0}
-                    onChange={(e) => {
-                      const val = Math.max(0, Math.floor(Number(e.target.value) || 0));
-                      setFfPlacements((prev) => ({ ...prev, [rank]: val }));
-                    }}
+                    onValueChange={(val) =>
+                      setFfPlacements((prev) => ({ ...prev, [rank]: val }))
+                    }
                     className={`${inputCls} font-mono tabular text-center`}
                   />
                 </div>

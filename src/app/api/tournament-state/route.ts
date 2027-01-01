@@ -3,6 +3,7 @@ import { findRegistrationById, getAdminPin, verifyTicketCode } from "@/lib/store
 import { isSupabaseEnabled } from "@/lib/supabase-server";
 import {
   buildEntriesFromMatches,
+  getRegisteredFreeFireRosters,
   getRegisteredFreeFireTeams,
   mergeRegisteredIntoEntries,
   readTournamentState,
@@ -10,6 +11,7 @@ import {
   type AnnouncementLevel,
   type FreeFireMatchRecord,
   type FreeFireMatchResult,
+  type RegisteredTeamRoster,
   type TournamentState,
 } from "@/lib/tournament-state";
 import { EVENT_CONFIG, type GameId, type LeaderboardEntryInput, type ScoringRules } from "@/config/event";
@@ -42,7 +44,7 @@ function sanitizeLeaderboardEntries(input: unknown): LeaderboardEntryInput[] {
           typeof o.placementPointsOverride === "number" && Number.isFinite(o.placementPointsOverride)
             ? o.placementPointsOverride
             : undefined,
-        eliminations: Math.max(0, Math.floor(Number(o.eliminations ?? 0) || 0)),
+        eliminations: Math.max(0, Math.round((Number(o.eliminations ?? 0) || 0) * 100) / 100),
         penalties: Math.max(0, Math.floor(Number(o.penalties ?? 0) || 0)),
       } as LeaderboardEntryInput;
     })
@@ -124,8 +126,13 @@ export async function GET(req: Request) {
 
   // Always merge live Free Fire registrations while preserving manually-published Studio standings
   let registeredFreeFireTeams: { squadName: string; tag?: string }[] = [];
+  let registeredFreeFireRosters: RegisteredTeamRoster[] = [];
   try {
-    registeredFreeFireTeams = await getRegisteredFreeFireTeams();
+    registeredFreeFireRosters = await getRegisteredFreeFireRosters();
+    registeredFreeFireTeams = registeredFreeFireRosters.map((r) => ({
+      squadName: r.squadName,
+      tag: r.tag,
+    }));
   } catch (err) {
     if (isAdmin) {
       return NextResponse.json(
@@ -160,6 +167,7 @@ export async function GET(req: Request) {
       isAdmin: true,
       storageBackend: isSupabaseEnabled() ? "supabase" : "local-ephemeral",
       registeredFreeFireTeams,
+      registeredFreeFireRosters,
       state: {
         ...state,
         leaderboard: mergedLeaderboard,
