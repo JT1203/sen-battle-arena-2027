@@ -139,7 +139,14 @@ export function AdminTournamentControls({
         squadName: e.squadName,
         tag: e.tag,
       }));
-      const loadedTeams = fromApi.length > 0 ? fromApi : fallbackTeams;
+      const seenTeamKeys = new Set<string>();
+      const loadedTeams: { squadName: string; tag?: string }[] = [];
+      for (const t of [...fromApi, ...fallbackTeams]) {
+        const key = t.squadName.trim().toLowerCase();
+        if (!key || seenTeamKeys.has(key)) continue;
+        seenTeamKeys.add(key);
+        loadedTeams.push(t);
+      }
       const loadedMatches = Array.isArray(s?.freefireMatches) ? s.freefireMatches : [];
 
       if (s) {
