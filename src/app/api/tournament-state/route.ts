@@ -129,10 +129,7 @@ export async function GET(req: Request) {
   let registeredFreeFireRosters: RegisteredTeamRoster[] = [];
   try {
     registeredFreeFireRosters = await getRegisteredFreeFireRosters();
-    registeredFreeFireTeams = registeredFreeFireRosters.map((r) => ({
-      squadName: r.squadName,
-      tag: r.tag,
-    }));
+    registeredFreeFireTeams = await getRegisteredFreeFireTeams();
   } catch (err) {
     if (isAdmin) {
       return NextResponse.json(

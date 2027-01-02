@@ -223,14 +223,36 @@ export async function writeTournamentState(state: TournamentState): Promise<Tour
   return state;
 }
 
+const EXTRA_FREEFIRE_TEAMS: { squadName: string; tag?: string }[] = [
+  { squadName: "Team Neev" },
+];
+
 export async function getRegisteredFreeFireTeams(): Promise<{ squadName: string; tag?: string }[]> {
   const records = await readRegistrations();
-  return records
-    .filter((r) => r.game === "freefire" && (r.squadName || r.fullName))
-    .map((r) => ({
-      squadName: (r.squadName || r.fullName).trim(),
+  const seen = new Set<string>();
+  const out: { squadName: string; tag?: string }[] = [];
+
+  for (const r of records) {
+    if (r.game !== "freefire") continue;
+    const squadName = (r.squadName || r.fullName || "").trim();
+    const key = squadName.toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      squadName,
       tag: r.squadTag?.trim().toUpperCase() || undefined,
-    }));
+    });
+  }
+
+  // Keep manually-added non-registered teams (e.g. Team Neev) on leaderboard & Add Match slots
+  for (const extra of EXTRA_FREEFIRE_TEAMS) {
+    const key = extra.squadName.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ squadName: extra.squadName.trim(), tag: extra.tag });
+  }
+
+  return out;
 }
 
 export async function getRegisteredFreeFireRosters(): Promise<RegisteredTeamRoster[]> {
